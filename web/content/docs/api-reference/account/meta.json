@@ -1,7 +1,0 @@
-{
-  "title": "Account",
-  "description": "The one shared account every request runs as.",
-  "pages": [
-    "getMe"
-  ]
-}

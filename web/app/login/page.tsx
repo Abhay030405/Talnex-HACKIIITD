@@ -11,13 +11,13 @@ const DOORS: { href: string; Icon: LucideIcon; title: string; text: string }[] =
     href: "/recruiter",
     Icon: BriefcaseBusiness,
     title: "I am a recruiter",
-    text: "Turn a resume into a proof report: which projects really work.",
+    text: "Upload a resume and test each project it links to, one at a time.",
   },
   {
-    href: "/organizer",
+    href: "/hackathon",
     Icon: Trophy,
     title: "I run a hackathon",
-    text: "Check every submission before judging, with proof behind each score.",
+    text: "Paste your teams' live links and test each project, one at a time.",
   },
 ];
 
@@ -27,7 +27,7 @@ export default function SideChooserPage() {
     <AuthFrame back={{ href: "/", label: "Back to home" }}>
       <div className="auth__head">
         <h1 className="auth__title">Who are you?</h1>
-        <p className="auth__lead">Pick the side that matches your work. Each has its own workspace.</p>
+        <p className="auth__lead">Pick the side that matches your work. Both work the same way.</p>
       </div>
 
       <div className="doors">

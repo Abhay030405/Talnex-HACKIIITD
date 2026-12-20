@@ -16,9 +16,6 @@ export function Nav() {
           <Link className="site-nav__link" href="/about">
             About
           </Link>
-          <Link className="site-nav__link" href="/docs">
-            Docs
-          </Link>
           <ButtonLink href="/login" variant="primary">
             Check Project
           </ButtonLink>
