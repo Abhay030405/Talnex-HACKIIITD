@@ -28,8 +28,10 @@ def migrate(pool: ConnectionPool, folder: Path = MIGRATIONS_DIR) -> list[str]:
     applied_now: list[str] = []
     with pool.connection() as conn:
         # Autocommit, so each file gets a real transaction of its own and the lock outlives a failed file.
-        conn.commit()
-        conn.autocommit = True
+        was_autocommit = conn.autocommit
+        if not was_autocommit:
+            conn.commit()
+            conn.autocommit = True
         try:
             conn.execute("SELECT pg_advisory_lock(%s)", (_LOCK_KEY,))
             try:
@@ -47,5 +49,5 @@ def migrate(pool: ConnectionPool, folder: Path = MIGRATIONS_DIR) -> list[str]:
             finally:
                 conn.execute("SELECT pg_advisory_unlock(%s)", (_LOCK_KEY,))
         finally:
-            conn.autocommit = False
+            conn.autocommit = was_autocommit
     return applied_now

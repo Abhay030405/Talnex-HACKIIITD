@@ -1,8 +1,4 @@
-"""Database access for the AI worker.
-
-Go owns the schema (backend/migrations). Python reads and writes the same tables but never
-changes their shape.
-"""
+"""Database access. The schema is in api/migrations and is applied by db/migrate.py when the API starts."""
 from __future__ import annotations
 
 from psycopg_pool import ConnectionPool, PoolTimeout
