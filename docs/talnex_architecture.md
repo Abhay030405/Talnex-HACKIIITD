@@ -70,7 +70,7 @@ The pages:
 | API | Python FastAPI (`api/`) | Uploads, project boxes, running tests, the chat, the live stream, screenshots |
 | Database | PostgreSQL | Everything TalNex knows. The API applies its own schema (`api/migrations/`) when it starts |
 | File storage | Cloudflare R2 (RustFS locally) | Screenshots and live-screen frames |
-| Models | OpenRouter or Azure AI Foundry (`LLM_PROVIDER`) | Fixed roles, exact models chosen in `.env` (section 12) |
+| Models | Grok on xAI, TrueFoundry as the fallback | Fixed roles, one model per service chosen in `.env` (section 12) |
 | Web agent | TinyFish (Browserless as a backup browser) | Page fetches and the remote browser the agent drives |
 | Packaging | Docker Compose | Database, storage, API, website |
 
@@ -215,8 +215,10 @@ Every value that can change comes from `.env` (see `.env.example`). The API read
 (`api/talnex_ai/settings.py`); the website in one place (`web/lib/env.ts`). A missing required setting stops the
 service with a message naming it.
 
-Model roles: `claim_reader`, `test_planner`, `agent`, `proof_checker`, `chat` (`MODEL_*` settings). With
-`LLM_PROVIDER=azure_foundry`, one Azure deployment answers every role.
+Model roles: `claim_reader`, `test_planner`, `agent`, `proof_checker`, `chat`. Every call names its role, and one
+model answers all of them: Grok on xAI (`XAI_*` settings). When a call to Grok still fails after its retries, the
+same call goes to the TrueFoundry model (`TRUEFOUNDRY_*` settings), if those are set. Both models must read text and
+images. The usage log records which service answered each call and what it cost.
 
 ## 13. Docker setup
 
@@ -231,7 +233,7 @@ the migrations when it starts) and `web` (Next.js on port 3000). An optional `br
 | `api/talnex_ai/app/` | The FastAPI app: routes, data layer, intake, the test of one project, the chat |
 | `api/talnex_ai/claims/`, `resume/` | Reading claims and resumes |
 | `api/talnex_ai/testing/` | `planner/`, `runner/`, `retries/` (never-blame), `proof_check/` |
-| `api/talnex_ai/llm/` | Model clients (`openrouter/`, `azure_foundry/`), `provider.py`, `prompts/` (one file per job) |
+| `api/talnex_ai/llm/` | `client.py` (one model service), `provider.py` (Grok, then the TrueFoundry fallback), `models/`, `prompts/` (one file per job) |
 | `api/talnex_ai/tinyfish/`, `browser/` | All TinyFish code; the Browserless backup |
 | `api/talnex_ai/safety/` | Hidden-instruction checks, site rules and run limits, leak checks |
 | `api/talnex_ai/formats/`, `db/`, `storage/` | Shared shapes; database pool, migrator and usage log; file storage |

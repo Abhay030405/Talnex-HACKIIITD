@@ -63,7 +63,7 @@ flowchart LR
   W --> A[FastAPI app]
   A --> DB[(Postgres)]
   A --> S3[(Screenshots<br/>R2 / RustFS)]
-  A --> M[Models<br/>OpenRouter or Azure]
+  A --> M[Models<br/>Grok, TrueFoundry fallback]
   A --> TF[TinyFish<br/>remote browser]
 ```
 
@@ -81,7 +81,7 @@ The full design is in [`docs/talnex_architecture.md`](docs/talnex_architecture.m
 | API | Python, FastAPI |
 | Database | PostgreSQL |
 | File storage | Cloudflare R2 (RustFS locally) |
-| Models | OpenRouter or Azure AI Foundry |
+| Models | Grok on xAI, with a TrueFoundry model as the fallback |
 | Web agent | TinyFish (Browserless as a backup) |
 | Packaging | Docker Compose |
 
@@ -110,9 +110,8 @@ The full design is in [`docs/talnex_architecture.md`](docs/talnex_architecture.m
 
    | Setting | What to put |
    |---|---|
-   | `LLM_PROVIDER` | `openrouter` or `azure_foundry` |
-   | `OPENROUTER_API_KEY` | Your OpenRouter key (if `openrouter`) |
-   | `AZURE_FOUNDRY_ENDPOINT`, `AZURE_FOUNDRY_API_KEY`, `AZURE_FOUNDRY_MODEL` | Your Azure AI Foundry deployment (if `azure_foundry`) |
+   | `XAI_API_KEY`, `XAI_MODEL` | Your xAI key and the Grok model that answers every call |
+   | `TRUEFOUNDRY_API_KEY`, `TRUEFOUNDRY_MODEL` | Optional fallback used when Grok fails (leave empty for Grok only) |
    | `TINYFISH_API_KEY` (or `TINYFISH_API_KEYS`) | Your TinyFish key(s) |
 
    Every setting has a one-line comment in `.env.example`. Never commit `.env`.
@@ -147,7 +146,7 @@ The folder structure is fixed (see `AGENTS.md`, section 4). A new sub-folder get
 | `api/talnex_ai/app/` | Routes, data layer, intake, testing one project, the chat |
 | `api/talnex_ai/claims/`, `resume/` | Reading claims and resumes |
 | `api/talnex_ai/testing/` | Planner, runner, never-blame ladder, proof check |
-| `api/talnex_ai/llm/` | Model clients, provider choice, prompts |
+| `api/talnex_ai/llm/` | The model client (Grok first, TrueFoundry fallback), prompts |
 | `api/talnex_ai/tinyfish/`, `browser/` | TinyFish and the Browserless backup |
 | `api/talnex_ai/safety/` | Hidden-instruction checks, site rules, leak checks |
 | `api/talnex_ai/formats/`, `db/`, `storage/` | Shared shapes, database, file storage |
@@ -175,7 +174,7 @@ The folder structure is fixed (see `AGENTS.md`, section 4). A new sub-folder get
 ## Acknowledgements
 
 - **TinyFish** for Fetch and the remote Browser that give TalNex its hands and eyes.
-- **Azure AI Foundry** and **OpenRouter** for model access.
+- **xAI** (Grok) and **TrueFoundry** for model access.
 - **Vercel** for hosting our planted test apps.
 - **Browserless** for the browser fallback.
 - The **HackIIITD** organizers and mentors.

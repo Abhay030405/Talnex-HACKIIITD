@@ -9,7 +9,7 @@ MINIMAL = {
     "S3_BUCKET": "talnex",
     "S3_ACCESS_KEY": "access",
     "S3_SECRET_KEY": "secret",
-    "OPENROUTER_BASE_URL": "https://openrouter.ai/api/v1/",
+    "XAI_BASE_URL": "https://api.x.ai/v1/",
     "TINYFISH_AGENT_BASE_URL": "https://agent.tinyfish.test",
     "TINYFISH_BROWSER_BASE_URL": "https://browser.tinyfish.test",
     "TINYFISH_FETCH_BASE_URL": "https://fetch.tinyfish.test",
@@ -19,11 +19,10 @@ MINIMAL = {
 def test_minimal_env_loads_with_defaults():
     s = settings.load(MINIMAL)
     assert s.s3.endpoint == "http://localhost:9000"
-    assert s.llm.base_url == "https://openrouter.ai/api/v1"
-    assert s.llm.provider == "openrouter"
+    assert s.llm.primary.base_url == "https://api.x.ai/v1"
+    assert s.llm.primary.name == "xai" and s.llm.fallback is None
     assert s.limits.max_tries_per_claim == 3
     assert s.limits.max_agent_runs_per_project == 30
-    assert s.llm.azure.price_in_per_m is None
 
 
 def test_every_missing_value_is_named_at_once():
@@ -34,11 +33,13 @@ def test_every_missing_value_is_named_at_once():
         assert name in message
 
 
-def test_model_roles_come_from_env():
-    s = settings.load(dict(MINIMAL, MODEL_TEST_PLANNER="some/planner"))
-    assert s.llm.models["test_planner"] == "some/planner"
-    assert s.llm.models["agent"] == ""
-    assert set(s.llm.models) == set(settings.MODEL_ROLES)
+def test_the_fallback_is_all_or_nothing():
+    full = dict(MINIMAL, TRUEFOUNDRY_BASE_URL="https://gateway.test/", TRUEFOUNDRY_API_KEY="k",
+                TRUEFOUNDRY_MODEL="tfy-managed/sonnet")
+    s = settings.load(full)
+    assert s.llm.fallback.base_url == "https://gateway.test" and s.llm.fallback.model == "tfy-managed/sonnet"
+    with pytest.raises(settings.SettingsError, match="TRUEFOUNDRY_MODEL"):
+        settings.load(dict(full, TRUEFOUNDRY_MODEL=""))
 
 
 @pytest.mark.parametrize("name, value", [
@@ -47,26 +48,17 @@ def test_model_roles_come_from_env():
     ("RUNNER_MAX_ACTIONS", "five"),
     ("LLM_TEMPERATURE", "3"),
     ("LLM_TEMPERATURE", "warm"),
-    ("LLM_PROVIDER", "gpt"),
-    ("AZURE_FOUNDRY_PRICE_IN_PER_M", "-1"),
+    ("LLM_MAX_RETRIES", "many"),
 ])
 def test_bad_values_are_rejected(name, value):
     with pytest.raises(settings.SettingsError, match=name):
         settings.load(dict(MINIMAL, **{name: value}))
 
 
-def test_azure_provider_and_prices():
-    s = settings.load(dict(MINIMAL, LLM_PROVIDER="Azure_Foundry", AZURE_FOUNDRY_PRICE_IN_PER_M="0.4",
-                           AZURE_FOUNDRY_ENDPOINT="https://x.azure.com/"))
-    assert s.llm.provider == "azure_foundry"
-    assert s.llm.azure.price_in_per_m == 0.4
-    assert s.llm.azure.endpoint == "https://x.azure.com"
-
-
 def test_secrets_never_appear_in_errors():
     with pytest.raises(settings.SettingsError) as err:
-        settings.load(dict(MINIMAL, S3_SECRET_KEY="", OPENROUTER_API_KEY="sk-very-secret", MAX_TRIES_PER_CLAIM="x"))
-    assert "sk-very-secret" not in str(err.value)
+        settings.load(dict(MINIMAL, S3_SECRET_KEY="", XAI_API_KEY="xai-very-secret", TRUEFOUNDRY_API_KEY="tfy-very-secret", MAX_TRIES_PER_CLAIM="x"))
+    assert "very-secret" not in str(err.value)
 
 
 def test_model_free_steps_can_be_switched_off_and_on():

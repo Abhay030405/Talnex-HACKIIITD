@@ -42,7 +42,7 @@ Read the section for the area you are touching before planning. If code and the 
 | API | Python FastAPI (`api/`) | Uploads, project boxes, testing one project at a time, the chat, the live stream, screenshots; everything that uses a model or the agent |
 | Database | PostgreSQL | All facts and results. The API applies its schema (`api/migrations/`) when it starts |
 | File storage | Cloudflare R2 (RustFS locally) | Screenshots and live-screen frames |
-| Models | OpenRouter or Azure AI Foundry (one setting, `LLM_PROVIDER`) | Roles are fixed, exact models are picked in `.env` |
+| Models | Grok on xAI, with a TrueFoundry model as the fallback | Roles are fixed; one model per service, picked in `.env` |
 | Web agent | TinyFish (Browserless as a backup browser) | Fetch and the remote browser |
 | Packaging | Docker + Docker Compose | Every service in its own container |
 
@@ -68,7 +68,7 @@ Read the section for the area you are touching before planning. If code and the 
 | `api/talnex_ai/app/` | The FastAPI app: `main.py` (routes), `store.py` (its tables), `intake.py`, `check.py` (testing one project), `chat.py`, `services.py` | Model or TinyFish calls made directly (go through `llm/` and `tinyfish/`) |
 | `api/talnex_ai/formats/` | The typed shared shapes (claim, plan, step, result) and the parsing that validates model answers | Business logic |
 | `api/talnex_ai/db/`, `storage/` | Database pool, migrator, usage log; file storage | Schema changes outside `api/migrations/` |
-| `api/talnex_ai/llm/` | `openrouter/`, `azure_foundry/`, `provider.py` (picks one by `LLM_PROVIDER`), `models/`, `prompts/` (one file per job) | Hard-coded model names |
+| `api/talnex_ai/llm/` | `client.py` (one model service), `provider.py` (Grok first, TrueFoundry when Grok fails), `models/` (the fixed roles), `prompts/` (one file per job) | Hard-coded model names |
 | `api/talnex_ai/tinyfish/` | **All code that talks to TinyFish** | Business logic |
 | `api/talnex_ai/browser/` | The Browserless backup browser | — |
 | `api/talnex_ai/claims/`, `resume/` | Claim extraction, resume reading | — |

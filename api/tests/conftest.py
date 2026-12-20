@@ -40,7 +40,7 @@ def base_env():
         "S3_BUCKET": "talnex",
         "S3_ACCESS_KEY": "a",
         "S3_SECRET_KEY": "b",
-        "OPENROUTER_BASE_URL": "https://openrouter.ai/api/v1",
+        "XAI_BASE_URL": "https://api.x.ai/v1",
         "TINYFISH_AGENT_BASE_URL": "https://agent.tinyfish.ai",
         "TINYFISH_BROWSER_BASE_URL": "https://api.browser.tinyfish.ai",
         "TINYFISH_FETCH_BASE_URL": "https://api.fetch.tinyfish.ai",
