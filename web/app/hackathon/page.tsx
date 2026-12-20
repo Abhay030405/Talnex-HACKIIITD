@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 
-import { Workspace } from "@/components/workspace/Workspace";
+import { BatchList } from "@/components/workspace/BatchList";
 
-export const metadata: Metadata = { title: "Hackathon" };
+export const metadata: Metadata = { title: "Events" };
+export const dynamic = "force-dynamic";
 
-export default function HackathonPage() {
-  return <Workspace side="hackathon" />;
+export default function HackathonHome() {
+  return <BatchList side="hackathon" />;
 }

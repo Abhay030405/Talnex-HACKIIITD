@@ -15,11 +15,17 @@ export function homePath(side: Side): string {
 
 export const SIDE_NAMES: Record<Side, string> = { recruiter: "Recruiter", hackathon: "Hackathon" };
 
+/** The page where a side starts a new check: the two-pane screen with the input form. */
+export function newPath(side: Side): string {
+  return `/new/${side}`;
+}
+
 /** Which side of the website a page belongs to, from its address, or null for a public page. */
 export function sideOfPath(path: string): Side | null {
   for (const side of SIDES) {
-    const base = homePath(side);
-    if (path === base || path.startsWith(`${base}/`)) return side;
+    for (const base of [homePath(side), newPath(side)]) {
+      if (path === base || path.startsWith(`${base}/`)) return side;
+    }
   }
   return null;
 }
@@ -30,6 +36,10 @@ export interface BatchSummary {
   label: string;
   created_at: string;
   projects: number;
+  /** Projects with a finished test, being tested now, and whose last test stopped. */
+  tested: number;
+  testing: number;
+  stopped: number;
 }
 
 export type Verdict = "works" | "partly_works" | "broken" | "could_not_test";
@@ -65,6 +75,8 @@ export interface Project {
 export interface Batch {
   id: string;
   side: Side;
+  label: string;
+  created_at: string;
   projects: Project[];
 }
 

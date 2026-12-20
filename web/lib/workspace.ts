@@ -1,5 +1,5 @@
 // Plain helpers for the workspace: reading pasted links, words for verdicts and statuses, and file links.
-import type { ChatMessage, Project, ProjectStatus, Verdict } from "@/lib/types";
+import type { BatchSummary, ChatMessage, Project, ProjectStatus, Verdict } from "@/lib/types";
 
 /** The website's own address for the API (app/api/v1/[...path]/route.ts passes it on). */
 export const API = "/api/v1";
@@ -100,4 +100,12 @@ export async function errorText(response: Response): Promise<string> {
   if (response.status === 409) return "Another project is being tested. Only one test runs at a time.";
   if (response.status >= 500) return "The TalNex server had a problem. Try again.";
   return "That did not work. Try again.";
+}
+
+/** Where an upload or list stands, in words, with the badge tone that shows it. */
+export function batchState(batch: BatchSummary): { text: string; tone: "success" | "warning" | "neutral" } {
+  if (batch.testing > 0) return { text: "Testing now", tone: "warning" };
+  if (batch.projects > 0 && batch.tested === batch.projects) return { text: "All tested", tone: "success" };
+  if (batch.tested > 0) return { text: `${batch.tested} of ${batch.projects} tested`, tone: "neutral" };
+  return { text: "Not tested yet", tone: "neutral" };
 }

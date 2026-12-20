@@ -1,12 +1,15 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { BackIcon, PlusIcon } from "@/components/ui/Icons";
 import { ChatPane } from "@/components/workspace/ChatPane";
 import { IntakeForm } from "@/components/workspace/IntakeForm";
 import { LiveScreen } from "@/components/workspace/LiveScreen";
 import { ProjectBox } from "@/components/workspace/ProjectBox";
-import type { Batch, BatchSummary, RunningTest, Side } from "@/lib/types";
+import { homePath, newPath, type Batch, type RunningTest, type Side } from "@/lib/types";
 import { API, errorText } from "@/lib/workspace";
 
 const RUNNING_POLL_MS = 2000;
@@ -18,18 +21,16 @@ async function getJson<T>(path: string): Promise<T> {
 }
 
 /**
- * One side's workspace. Right: add a resume or links, then one box per project; click Test on a box to test it.
- * Left: the chosen project's chat, where its test shows live and questions about it are answered.
- * Only one project is tested at a time, across the whole site.
+ * The two-pane screen. Without `batchId` it is a new check: the input form on the right. With one, it opens that
+ * upload (recruiter) or list (hackathon): one box per project on the right, each with a Test button, and the chosen
+ * project's chat on the left, where its test shows live. Only one project is tested at a time, across the whole site.
  */
-export function Workspace({ side }: { side: Side }) {
-  const [batches, setBatches] = useState<BatchSummary[]>([]);
+export function Workspace({ side, batchId }: { side: Side; batchId?: string }) {
+  const router = useRouter();
   const [batch, setBatch] = useState<Batch | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [running, setRunning] = useState<RunningTest | null>(null);
-  const [adding, setAdding] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const [loaded, setLoaded] = useState(false);
   const lastRunning = useRef<string | null>(null);
 
   const openBatch = useCallback(async (id: string) => {
@@ -44,26 +45,9 @@ export function Workspace({ side }: { side: Side }) {
     }
   }, []);
 
-  const loadBatches = useCallback(
-    async (open?: string) => {
-      try {
-        const list = await getJson<BatchSummary[]>(`/${side}/batches`);
-        setBatches(list);
-        const target = open ?? list[0]?.id;
-        if (target) await openBatch(target);
-        else setAdding(true);
-      } catch (e) {
-        setProblem((e as Error).message);
-      } finally {
-        setLoaded(true);
-      }
-    },
-    [side, openBatch],
-  );
-
   useEffect(() => {
-    void loadBatches();
-  }, [loadBatches]);
+    if (batchId) void openBatch(batchId);
+  }, [batchId, openBatch]);
 
   // Which test runs now. When one ends, the open batch is read again so its box shows the result.
   useEffect(() => {
@@ -74,7 +58,7 @@ export function Workspace({ side }: { side: Side }) {
         if (stop) return;
         setRunning(now);
         const id = now?.id ?? null;
-        if (lastRunning.current && lastRunning.current !== id && batch) void openBatch(batch.id);
+        if (lastRunning.current && lastRunning.current !== id && batchId) void openBatch(batchId);
         lastRunning.current = id;
       } catch {
         // the next tick tries again
@@ -86,7 +70,7 @@ export function Workspace({ side }: { side: Side }) {
       stop = true;
       clearInterval(timer);
     };
-  }, [batch, openBatch]);
+  }, [batchId, openBatch]);
 
   async function startTest(projectId: string) {
     setProblem(null);
@@ -96,7 +80,7 @@ export function Workspace({ side }: { side: Side }) {
       setProblem(await errorText(response));
       return;
     }
-    if (batch) await openBatch(batch.id);
+    if (batchId) await openBatch(batchId);
     try {
       setRunning(await getJson<RunningTest | null>("/tests/running"));
     } catch {
@@ -105,7 +89,12 @@ export function Workspace({ side }: { side: Side }) {
   }
 
   const project = batch?.projects.find((p) => p.id === selected) ?? null;
-  const intakeTitle = side === "recruiter" ? "Upload a resume" : "Paste project links";
+  const backLabel = side === "recruiter" ? "All candidates" : "All events";
+  const title = batchId
+    ? (batch?.label ?? "Loading…")
+    : side === "recruiter"
+      ? "New recruiter check"
+      : "New event";
 
   return (
     <div className="ws">
@@ -115,31 +104,19 @@ export function Workspace({ side }: { side: Side }) {
 
       <section className="ws__work" aria-label="Projects">
         <div className="ws__bar">
-          <h1 className="ws__title">{side === "recruiter" ? "Resume projects" : "Hackathon projects"}</h1>
-          <div className="ws__bar-tools">
-            {batches.length > 0 && (
-              <label className="ws__picker">
-                <span className="sr-only">Choose an earlier {side === "recruiter" ? "resume" : "list"}</span>
-                <select
-                  className="input ws__select"
-                  value={batch?.id ?? ""}
-                  onChange={(e) => {
-                    setAdding(false);
-                    void openBatch(e.target.value);
-                  }}
-                >
-                  {batches.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.label} · {b.projects} {b.projects === 1 ? "project" : "projects"}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            <button type="button" className="button button--ghost button--sm" onClick={() => setAdding((a) => !a)}>
-              {adding ? "Close" : side === "recruiter" ? "New resume" : "New links"}
-            </button>
+          <div className="stack stack--tight">
+            <Link href={homePath(side)} className="back-link">
+              <BackIcon />
+              {backLabel}
+            </Link>
+            <h1 className="ws__title">{title}</h1>
           </div>
+          {batchId && (
+            <Link href={newPath(side)} className="button button--ghost button--sm">
+              <PlusIcon size={14} />
+              {side === "recruiter" ? "New check" : "New event"}
+            </Link>
+          )}
         </div>
 
         {problem && (
@@ -148,29 +125,14 @@ export function Workspace({ side }: { side: Side }) {
           </p>
         )}
 
-        {adding && (
+        {!batchId && (
           <div className="panel ws__intake">
-            <h2 className="panel__title">{intakeTitle}</h2>
-            <IntakeForm
-              side={side}
-              onDone={(batchId) => {
-                setAdding(false);
-                setProblem(null);
-                void loadBatches(batchId);
-              }}
-            />
+            <h2 className="panel__title">{side === "recruiter" ? "Upload a resume" : "Paste project links"}</h2>
+            <IntakeForm side={side} onDone={(id) => router.push(`${homePath(side)}/${id}`)} />
           </div>
         )}
 
         {running && <LiveScreen running={running} />}
-
-        {loaded && !adding && !batch && (
-          <p className="ws__empty">
-            {side === "recruiter"
-              ? "Upload a resume to see its projects here."
-              : "Paste your projects' links to see them here."}
-          </p>
-        )}
 
         {batch && (
           <ul className="ws__boxes">

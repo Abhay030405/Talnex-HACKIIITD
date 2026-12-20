@@ -27,8 +27,11 @@ def test_a_batch_keeps_its_boxes_in_order_and_side(pool):
     assert all(p.status == "new" for p in projects)
     assert store.batch_side(pool, batch_id) == "recruiter"
     assert store.project_side(pool, ids[0]) == "recruiter"
+    store.set_project_status(pool, ids[0], "done")
+    store.start_test(pool, ids[1])
     listed = store.list_batches(pool, "recruiter")
     assert listed[0]["id"] == batch_id and listed[0]["projects"] == 3
+    assert (listed[0]["tested"], listed[0]["testing"], listed[0]["stopped"]) == (1, 1, 0)
     assert store.list_batches(pool, "hackathon") == []
 
 

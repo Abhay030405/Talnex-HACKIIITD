@@ -49,12 +49,16 @@ Both sides use the same screen and the same engine. Only the input differs.
 | Recruiter (`/recruiter`) | Recruiter | A resume PDF | The resume lines under each project |
 | Hackathon (`/hackathon`) | Organizer | Pasted lines: `name \| link \| what it should do` | The description, or the live page when there is none |
 
-The screen:
+The pages:
 
-- **Right:** the input form, then one **box per project** with its links, status and verdicts. Each box has a
-  **Test** button. A picker reopens earlier uploads or lists.
-- **Left:** the chosen project's **chat**. While a test runs, every step streams in live with its screenshot.
-  Afterwards, the reviewer can ask questions about the project; answers come from its test record only.
+- **Home of a side** (`/recruiter` "Candidates", `/hackathon` "Events"): a sidebar, number tiles (uploads, projects,
+  tested, testing now) and a table of every upload or pasted list, newest first.
+- **New check** (`/new/recruiter`, `/new/hackathon`) and **one opened upload** (`/recruiter/{id}`, `/hackathon/{id}`):
+  the two-pane screen.
+  - **Right:** the input form (new check), or one **box per project** with its links, status and verdicts. Each box
+    has a **Test** button.
+  - **Left:** the chosen project's **chat**. While a test runs, every step streams in live with its screenshot.
+    Afterwards, the reviewer can ask questions about the project; answers come from its test record only.
 - **Only one project is tested at a time, across the whole site.** While a test runs, every Test button is locked
   and the running test's live browser screen shows above the boxes.
 
@@ -233,8 +237,8 @@ the migrations when it starts) and `web` (Next.js on port 3000). An optional `br
 | `api/talnex_ai/formats/`, `db/`, `storage/` | Shared shapes; database pool, migrator and usage log; file storage |
 | `api/migrations/` | The database schema, numbered in order |
 | `api/tests/` | Python tests |
-| `web/app/` | Pages: `/`, `/login` (pick a side), `/recruiter`, `/hackathon`, about, contact, terms, privacy; `api/v1/` pass-through |
-| `web/components/workspace/` | The two-pane workspace: chat, project boxes, intake form, live screen |
+| `web/app/` | Pages: `/`, `/login` (pick a side), `/recruiter` and `/hackathon` (lists, and `[batchId]` for one upload), `/new/recruiter` and `/new/hackathon`, about, contact, terms, privacy; `api/v1/` pass-through |
+| `web/components/workspace/` | The list page and the two-pane workspace: chat, project boxes, intake form, live screen |
 | `web/lib/` | `env.ts` (settings), `proxy.ts` (the pass-through), `types.ts`, `workspace.ts` |
 | `testdata/` | Files the agent may upload, our planted test apps and the test resumes |
 

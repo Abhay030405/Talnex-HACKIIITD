@@ -41,6 +41,7 @@ The website has two sides that work the same way:
 | **Recruiter** | A resume PDF | One box per project, with its live and code links and the resume lines that describe it |
 | **Hackathon** | Lines like `Team Falcon \| https://falcon.example.com \| Users can add and search tasks` | One box per project |
 
+Each side's home lists every past upload (Candidates) or list (Events). **New check** opens the two-pane screen.
 Then:
 
 1. **Click Test on a box.** TalNex reads what the project claims to do, plans a test for each claim, and uses the
@@ -129,7 +130,7 @@ The full design is in [`docs/talnex_architecture.md`](docs/talnex_architecture.m
 ### Try the demo resume
 
 `testdata/resumes/demo_resume.pdf` lists projects that are our planted apps on Vercel (for example TinyTools at
-https://talnex-honest.vercel.app). Upload it on the recruiter side and click **Test** on a box.
+https://talnex-honest.vercel.app). Open the recruiter side, press **New check**, upload it, and click **Test** on a box.
 
 | Page | Address |
 |---|---|

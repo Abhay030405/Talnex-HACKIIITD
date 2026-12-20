@@ -145,10 +145,10 @@ def create_app(services: Optional[Services] = None) -> FastAPI:
     def get_batch(request: Request, batch_id: str):
         pool = sv(request).pool
         batch_id = _uuid(batch_id, "batch")
-        side = store.batch_side(pool, batch_id)
-        if side is None:
+        info = store.batch_info(pool, batch_id)
+        if info is None:
             raise HTTPException(404, "batch not found")
-        return {"id": batch_id, "side": side, "projects": store.batch_projects(pool, batch_id)}
+        return {"id": batch_id, **info, "projects": store.batch_projects(pool, batch_id)}
 
     @app.get("/v1/projects/{project_id}")
     def get_project(request: Request, project_id: str):

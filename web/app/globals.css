@@ -156,6 +156,7 @@
   --tn-control-height-lg: 3rem;
   --tn-mark: 2.25rem;
   --tn-mark-small: 1.25rem;
+  --tn-dot: 0.4375rem;
   --tn-measure: 38rem;
 
   /* ----- The older names, kept so every existing page follows the design system ----- */
@@ -186,6 +187,7 @@
   --text-base: var(--tn-type-body);
   --text-lg: var(--tn-type-lead);
   --text-xl: 1.375rem;
+  --text-3xl: 2.5rem;
 
   --leading-tight: var(--tn-leading-tight);
   --leading-normal: var(--tn-leading-body);
@@ -213,6 +215,9 @@
   --container-narrow: 40rem;
   --nav-height: var(--tn-nav-height);
   --grid-cell: 1.5rem;
+  --step-box: 2.25rem;
+  --sidebar-width: 15.5rem;
+  --open-box: 2rem;
   --transition: var(--tn-dur-fast) var(--tn-ease);
 
   /* Live view */
@@ -222,13 +227,12 @@
 
   /* Docs section (/docs): the docs' own names on the site tokens, the diagram sizes, and the orchestration palette
      for the light proof-paper background (each runner and tool keeps its hue, darkened for contrast). */
-
   /* The workspace: chat on the left, the project boxes on the right */
   --ws-chat-width: 26rem;
   --ws-box-min: 17rem;
   --ws-shot-max: 14rem;
   --ws-screen-max: 22rem;
-  --ws-bar-height: 3.5rem;
+  --ws-height: calc(100vh - var(--nav-height) - 2 * var(--space-6));
 }
 
 /* ---------- Base ---------- */
@@ -329,6 +333,10 @@ a {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
+}
+
+.stack--tight {
+  gap: var(--space-3);
 }
 
 .row {
@@ -453,6 +461,15 @@ a {
   border-color: var(--tn-text);
 }
 
+.button--soft {
+  border-color: var(--tn-brand-ring);
+  background: var(--tn-brand-soft);
+}
+
+.button--soft:hover:not(:disabled) {
+  border-color: var(--tn-brand);
+}
+
 .button--sm {
   min-height: auto;
   padding: var(--tn-space-2) var(--tn-space-3);
@@ -480,6 +497,54 @@ a {
 /* A whole card that opens something. The accent bar on the left lights up on hover. */
 
 /* The older badges, drawn like the design system's verdict pills: a word, a dot and a soft colour. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tn-space-1);
+  width: fit-content;
+  padding: var(--tn-space-half) var(--tn-space-2);
+  border: var(--tn-line-w) solid var(--tn-brand-ring);
+  border-radius: var(--tn-radius-pill);
+  background: var(--tn-brand-soft);
+  color: var(--tn-text);
+  font-family: var(--tn-font-text);
+  font-size: var(--tn-type-label);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge::before {
+  content: "";
+  width: var(--tn-dot);
+  height: var(--tn-dot);
+  border-radius: var(--tn-radius-dot);
+  background: currentColor;
+}
+
+.badge--success {
+  border-color: var(--tn-works-line);
+  background: var(--tn-works-soft);
+  color: var(--tn-works);
+}
+
+.badge--warning {
+  border-color: var(--tn-partly-line);
+  background: var(--tn-partly-soft);
+  color: var(--tn-partly);
+}
+
+.badge--neutral {
+  border-style: dashed;
+  border-color: var(--tn-line-strong);
+  background: transparent;
+  color: var(--tn-untested);
+}
+
+.badge--danger {
+  border-color: var(--tn-broken-line);
+  background: var(--tn-broken-soft);
+  color: var(--tn-broken);
+}
 
 .meta {
   color: var(--color-text-muted);
@@ -542,6 +607,45 @@ a.meta:hover {
   margin-top: var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--text-lg);
+}
+
+.page-header__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.page-header__back {
+  margin-bottom: var(--space-4);
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: fit-content;
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2);
+  border: var(--line) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  text-decoration: none;
+  transition:
+    border-color var(--transition),
+    background var(--transition);
+}
+
+.back-link:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
 }
 
 /* ---------- Forms ---------- */
@@ -666,9 +770,164 @@ a.meta:hover {
 
 /* ---------- Workspace frame (signed in) ---------- */
 
+.shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.shell__side {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  height: 100vh;
+  padding: var(--space-5) var(--space-4);
+  border-right: var(--line) solid var(--color-border);
+  background: linear-gradient(180deg, var(--color-surface), var(--color-bg));
+}
+
+.shell__section {
+  margin-top: var(--space-4);
+  padding-inline: var(--space-3);
+  color: var(--color-text-faint);
+  font-family: var(--tn-font-text);
+  font-size: var(--text-xs);
+  letter-spacing: normal;
+}
+
+.shell__nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.shell__link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-left: var(--line-thick) solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background var(--transition),
+    color var(--transition),
+    border-color var(--transition);
+}
+
+.shell__link:hover {
+  border-left-color: var(--color-border-strong);
+  background: var(--color-surface-soft);
+  color: var(--color-text);
+}
+
+.shell__link--active,
+.shell__link--active:hover {
+  border-left-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+}
+
+.shell__note {
+  margin-top: auto;
+  padding: var(--space-3);
+  border-top: var(--line) solid var(--color-border);
+  color: var(--color-text-faint);
+  font-size: var(--text-xs);
+}
+
+.shell__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.shell__top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  height: var(--nav-height);
+  padding-inline: var(--space-6);
+  border-bottom: var(--line) solid var(--color-border);
+  background: var(--color-nav-bg);
+  backdrop-filter: blur(12px);
+}
+
+.shell__crumb {
+  color: var(--color-text-muted);
+  font-family: var(--tn-font-text);
+  font-size: var(--text-xs);
+  letter-spacing: normal;
+}
+
+.shell__main {
+  flex: 1;
+  padding: var(--space-6);
+}
+
 /* ---------- Stat tiles ---------- */
 
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-4);
+}
+
+.stat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-5);
+  border: var(--line) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--color-surface-soft), var(--color-surface));
+}
+
+.stat::before {
+  content: "";
+  position: absolute;
+  top: calc(-1 * var(--line));
+  left: var(--space-5);
+  width: var(--step-box);
+  height: var(--line-thick);
+  background: var(--color-primary);
+}
+
 /* A number that asks for action, like checks waiting for the recruiter. */
+.stat--highlight {
+  border-color: var(--color-primary);
+  background: linear-gradient(180deg, var(--color-primary-soft), var(--color-surface));
+}
+
+.stat__label {
+  color: var(--color-text-muted);
+  font-family: var(--tn-font-text);
+  font-size: var(--text-xs);
+  letter-spacing: normal;
+}
+
+.stat__value {
+  font-size: var(--text-3xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.stat__hint {
+  color: var(--color-text-faint);
+  font-size: var(--text-sm);
+}
 
 /* ---------- Panels and tables ---------- */
 
@@ -679,11 +938,31 @@ a.meta:hover {
   background: var(--color-surface);
 }
 
+.panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: var(--line) solid var(--color-border);
+  background: var(--color-surface-soft);
+}
+
 .panel__title {
   font-family: var(--tn-font-text);
   font-size: var(--text-sm);
   font-weight: 500;
   letter-spacing: normal;
+}
+
+.panel__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-7) var(--space-5);
+  color: var(--color-text-muted);
+  text-align: center;
 }
 
 /* Anchors everything inside the table, so nothing in a wide table can stretch the page on a phone. */
@@ -693,12 +972,90 @@ a.meta:hover {
   justify-content: center;
 }
 
+.table__wrap {
+  position: relative;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--line) solid var(--color-border);
+  color: var(--color-text-faint);
+  font-family: var(--tn-font-text);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: normal;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table td {
+  padding: var(--space-4) var(--space-4);
+  border-bottom: var(--line) solid var(--color-border);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
 /* A whole row opens the item: the name's link is stretched over the row. */
+.table tbody tr {
+  position: relative;
+  transition: background var(--transition);
+}
+
+.table tbody tr:hover {
+  background: var(--color-primary-soft);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table__link {
+  color: var(--color-text);
+  font-weight: 700;
+  text-decoration: none;
+}
 
 /* The whole row is clickable, but only inside a table: elsewhere the overlay would cover the page and send every
    click to this link (it once turned every tab into the GitHub profile link). */
+.table .table__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
 
 /* A small second line under a cell's main value (a check's time and cost under its status). */
+
+.table__end {
+  width: 1%;
+  text-align: right;
+}
+
+.table__open {
+  position: relative;
+  z-index: 1;
+  display: inline-grid;
+  place-items: center;
+  width: var(--open-box);
+  height: var(--open-box);
+  border: var(--line) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  transition:
+    border-color var(--transition),
+    background var(--transition);
+}
+
+.table tbody tr:hover .table__open {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
 
 /* Read out by screen readers, not shown. */
 .sr-only {
@@ -711,6 +1068,44 @@ a.meta:hover {
 }
 
 /* On small screens the sidebar becomes a strip across the top. */
+@media (max-width: 52rem) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shell__side {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    height: auto;
+    padding: var(--space-3) var(--space-4);
+    border-right: 0;
+    border-bottom: var(--line) solid var(--color-border);
+  }
+
+  .shell__section,
+  .shell__note,
+  .shell__name,
+  .shell__crumb {
+    display: none;
+  }
+
+  .shell__nav {
+    flex-direction: row;
+    margin-left: auto;
+  }
+
+  .shell__top {
+    position: static;
+    justify-content: flex-end;
+    padding-inline: var(--space-4);
+  }
+
+  .shell__main {
+    padding: var(--space-4);
+  }
+}
 
 /* ---------- Notes, confirm step and progress ---------- */
 
@@ -2538,70 +2933,24 @@ html[data-intro="skip"] .intro {
 
 /* ---------- Workspace: the chat on the left, the projects on the right ---------- */
 
-.ws-shell {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  background: var(--color-bg);
-}
-
-.ws-shell__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  height: var(--ws-bar-height);
-  padding: 0 var(--space-5);
-  border-bottom: var(--line) solid var(--color-border);
-  background: var(--color-surface);
-}
-
-.ws-shell__sides {
-  display: flex;
-  gap: var(--space-1);
-}
-
-.ws-shell__side {
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  text-decoration: none;
-  transition: var(--transition);
-}
-
-.ws-shell__side:hover {
-  color: var(--color-text);
-  background: var(--color-surface-soft);
-}
-
-.ws-shell__side--active,
-.ws-shell__side--active:hover {
-  color: var(--color-primary);
-  background: var(--color-primary-soft);
-}
-
-.ws-shell__main {
-  flex: 1;
-  display: flex;
-  min-height: 0;
-}
-
 .ws {
-  flex: 1;
   display: grid;
   grid-template-columns: var(--ws-chat-width) minmax(0, 1fr);
-  min-height: calc(100vh - var(--ws-bar-height));
+  min-height: var(--ws-height);
+  border: var(--line) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
 }
 
 .ws__chat {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  max-height: calc(100vh - var(--ws-bar-height));
+  max-height: var(--ws-height);
   position: sticky;
-  top: 0;
+  top: calc(var(--nav-height) + var(--space-6));
   border-right: var(--line) solid var(--color-border);
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
   background: var(--color-surface);
 }
 
@@ -2627,25 +2976,8 @@ html[data-intro="skip"] .intro {
   line-height: var(--leading-tight);
 }
 
-.ws__bar-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.ws__select {
-  min-width: 0;
-  max-width: 100%;
-}
-
 .ws__intake {
   padding: var(--space-5);
-}
-
-.ws__empty {
-  margin: 0;
-  color: var(--color-text-muted);
 }
 
 .ws__boxes {
@@ -2981,11 +3313,6 @@ html[data-intro="skip"] .intro {
   .ws__work {
     padding: var(--space-4);
   }
-}
-
-.ws__picker {
-  display: flex;
-  min-width: 0;
 }
 
 .chat-line--agent {

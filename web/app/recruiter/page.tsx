@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 
-import { Workspace } from "@/components/workspace/Workspace";
+import { BatchList } from "@/components/workspace/BatchList";
 
-export const metadata: Metadata = { title: "Recruiter" };
+export const metadata: Metadata = { title: "Candidates" };
+export const dynamic = "force-dynamic";
 
-export default function RecruiterPage() {
-  return <Workspace side="recruiter" />;
+export default function RecruiterHome() {
+  return <BatchList side="recruiter" />;
 }
