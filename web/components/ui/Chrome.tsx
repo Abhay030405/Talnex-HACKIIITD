@@ -9,12 +9,12 @@ import { SmoothScroll } from "@/components/ui/SmoothScroll";
 import { sideOfPath } from "@/lib/types";
 
 /**
- * Picks the frame from the page address: the recruiter or organizer workspace, or the public pages. There is no
+ * Picks the frame from the page address: the recruiter or hackathon workspace, or the public pages. There is no
  * sign-in, so the address alone decides. It runs in the browser so it changes as people move between pages.
  */
 export function Chrome({ children }: { children: React.ReactNode }) {
   const side = sideOfPath(usePathname() ?? "/");
-  if (side) return <Shell role={side}>{children}</Shell>;
+  if (side) return <Shell side={side}>{children}</Shell>;
   return (
     <SmoothScroll>
       <a className="skip-link" href="#main">
