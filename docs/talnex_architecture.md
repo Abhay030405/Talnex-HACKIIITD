@@ -54,7 +54,7 @@ The pages:
 - **Home of a side** (`/recruiter` "Candidates", `/hackathon` "Events"): a sidebar, number tiles (uploads, projects,
   tested, testing now) and a table of every upload or pasted list, newest first.
 - **New check** (`/new/recruiter`, `/new/hackathon`) and **one opened upload** (`/recruiter/{id}`, `/hackathon/{id}`):
-  the two-pane screen.
+  the two-pane screen, full width with a slim top bar and no sidebar.
   - **Right:** the input form (new check), or one **box per project** with its links, status and verdicts. Each box
     has a **Test** button.
   - **Left:** the chosen project's **chat**. While a test runs, every step streams in live with its screenshot.
