@@ -1,4 +1,4 @@
-"""Saves test runs and their steps. Go owns the schema; this only writes rows."""
+"""Saves test runs and their steps (tables in api/migrations)."""
 from __future__ import annotations
 
 import json

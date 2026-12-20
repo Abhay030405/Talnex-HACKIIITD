@@ -1,4 +1,4 @@
-"""The typed shapes. Allowed values must match the CHECK constraints in backend/migrations,
+"""The typed shapes. Allowed values must match the CHECK constraints in api/migrations,
 or the database will refuse what we try to save."""
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 Verdict = Literal["works", "partly_works", "broken", "could_not_test", "reviewed_from_code"]
 Confidence = Literal["high", "medium", "low", "disagree"]
 RoleLevel = Literal["fresher", "junior", "mid", "senior"]
-ClaimSource = Literal["video", "criteria", "resume", "readme", "route", "code"]
+ClaimSource = Literal["resume", "description", "site"]
 Track = Literal["live", "sandbox", "both"]
 StepKind = Literal["screen", "http", "command"]
 TestType = Literal[

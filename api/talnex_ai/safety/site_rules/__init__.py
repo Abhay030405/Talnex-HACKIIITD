@@ -55,20 +55,17 @@ class RunLimits:
 @dataclass(frozen=True)
 class RunsUsed:
     claim_tries: int
-    subject_runs: int  # live runs across every claim of the same project or candidate project
+    subject_runs: int  # live runs across every claim of the same project
 
 
-# Live runs only: sandbox requests are free and capped by tries per claim, not by agent runs.
 # With no `since`, every run ever made counts.
 _RUNS_USED_SQL = """
 SELECT (SELECT count(*) FROM test_runs
          WHERE claim_id = me.id AND (%(since)s::timestamptz IS NULL OR started_at >= %(since)s::timestamptz)),
        (SELECT count(*)
           FROM test_runs r JOIN claims c ON c.id = r.claim_id
-         WHERE r.track = 'live'
-           AND (%(since)s::timestamptz IS NULL OR r.started_at >= %(since)s::timestamptz)
-           AND ((me.project_id IS NOT NULL AND c.project_id = me.project_id)
-             OR (me.candidate_project_id IS NOT NULL AND c.candidate_project_id = me.candidate_project_id)))
+         WHERE c.project_id = me.project_id
+           AND (%(since)s::timestamptz IS NULL OR r.started_at >= %(since)s::timestamptz))
   FROM claims me WHERE me.id = %(claim)s::uuid
 """
 
