@@ -2952,37 +2952,11 @@ html[data-intro="skip"] .intro {
   background: var(--color-surface);
 }
 
-.ws-shell__sides {
-  display: flex;
-  gap: var(--space-1);
-}
-
-.ws-shell__side {
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  text-decoration: none;
-  transition: var(--transition);
-}
-
-.ws-shell__side:hover {
-  color: var(--color-text);
-  background: var(--color-surface-soft);
-}
-
-.ws-shell__side--active,
-.ws-shell__side--active:hover {
-  color: var(--color-primary);
-  background: var(--color-primary-soft);
-}
-
 .ws-shell__main {
   flex: 1;
   display: flex;
   min-height: 0;
 }
-
 
 .ws {
   flex: 1;
