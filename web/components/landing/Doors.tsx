@@ -3,13 +3,13 @@ import { ButtonLink } from "@/components/ui/Button";
 const DOORS = [
   {
     title: "For hackathon organizers",
-    text: "Add each team's live site, repository and demo video. Before judging starts you have a proof card per team, code written before the event flagged, and the teams that built each feature best.",
-    href: "/organizer",
+    text: "Paste each team's live link. Click a project to test it: TalNex uses the site like a real person and shows every step, with screenshots, in a chat you can ask questions in.",
+    href: "/hackathon",
     go: "I run a hackathon",
   },
   {
     title: "For recruiters",
-    text: "Upload a resume and confirm the projects TalNex finds. You get a proof report for the interview: what really works, who wrote the code, and what the coding profiles suggest.",
+    text: "Upload a resume and TalNex puts each project and its links in its own box. Click one to test what the resume says it does, and see what really works.",
     href: "/recruiter",
     go: "I am a recruiter",
   },

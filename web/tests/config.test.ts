@@ -1,18 +1,20 @@
 import { describe, expect, it } from "vitest";
 
-import config, { FORM_BODY_LIMIT } from "@/next.config";
+import config from "@/next.config";
 import pkg from "@/package.json";
-
-const megabytes = (size: string) => Number(/^(\d+)mb$/i.exec(size)?.[1] ?? NaN);
 
 describe("next config", () => {
   it("builds the standalone server the Dockerfile copies", () => {
     expect(config.output).toBe("standalone");
   });
 
-  it("lets a 5 MB resume plus the rest of the form through, like the API", () => {
-    expect(config.experimental?.serverActions?.bodySizeLimit).toBe(FORM_BODY_LIMIT);
-    expect(megabytes(FORM_BODY_LIMIT)).toBeGreaterThanOrEqual(6);
+  it("sends the old addresses to the two sides", async () => {
+    const redirects = await config.redirects!();
+    expect(redirects.map((r) => [r.source, r.destination])).toEqual([
+      ["/login/recruiter", "/recruiter"],
+      ["/login/organizer", "/hackathon"],
+      ["/organizer", "/hackathon"],
+    ]);
   });
 
   it("does not announce the framework in every answer", () => {
