@@ -94,43 +94,38 @@ def test_duplicates_are_reported_once():
 
 @pytest.fixture
 def project_claims(pool):
-    """Two claims on one project, one on another project. Cleaned up afterwards."""
-    with pool.connection() as conn:
-        user = conn.execute("INSERT INTO users (email) VALUES (%s) RETURNING id",
-                            (f"pytest-{uuid.uuid4().hex[:8]}@talnex.test",)).fetchone()[0]
-        event = conn.execute(
-            """INSERT INTO events (owner_id, name, mode, starts_at, ends_at)
-               VALUES (%s, 'pytest event', 'open_theme', now() - interval '1 day', now()) RETURNING id""",
-            (user,)).fetchone()[0]
-        projects = [conn.execute("INSERT INTO projects (event_id, team_name) VALUES (%s, %s) RETURNING id",
-                                 (event, name)).fetchone()[0] for name in ("team a", "team b")]
-        claims = [conn.execute(
-            """INSERT INTO claims (project_id, text, claim_group, importance, source)
-               VALUES (%s, %s, 'Core', 3, 'video') RETURNING id::text""", (p, text)).fetchone()[0]
-                  for p, text in ((projects[0], "sign up"), (projects[0], "search"), (projects[1], "upload"))]
-    yield claims
-    with pool.connection() as conn:
-        conn.execute("DELETE FROM events WHERE id = %s", (event,))  # projects, claims and runs go with it
-        conn.execute("DELETE FROM users WHERE id = %s", (user,))
+    """Two claims on one project, one on another project."""
+    from talnex_ai.app import store
+    from talnex_ai.formats import Claim
+
+    batch = store.create_batch(pool, "hackathon", "pytest", [store.NewProject("team a", "https://a.example.com"),
+                                                             store.NewProject("team b", "https://b.example.com")])
+    a, b = (p.id for p in store.batch_projects(pool, batch))
+
+    def claim(text):
+        return Claim(text=text, claim_group="Core", importance=3, source="description")
+
+    first = store.replace_claims(pool, a, [claim("sign up"), claim("search")])
+    other = store.replace_claims(pool, b, [claim("upload")])
+    return [first[0].id, first[1].id, other[0].id]
 
 
-def add_runs(pool, claim_id, n, track="live"):
+def add_runs(pool, claim_id, n):
     with pool.connection() as conn:
         for i in range(n):
-            conn.execute("INSERT INTO test_runs (claim_id, try_number, track, test_type) VALUES (%s, %s, %s, 'normal')",
-                         (claim_id, i + 1, track))
+            conn.execute("INSERT INTO test_runs (claim_id, try_number, test_type) VALUES (%s, %s, 'normal')",
+                         (claim_id, i + 1))
 
 
 def test_limits_count_tries_per_claim_and_live_runs_per_project(pool, project_claims):
     signup, search, other_project = project_claims
     add_runs(pool, signup, 2)
     add_runs(pool, search, 1)
-    add_runs(pool, search, 4, track="sandbox")
     add_runs(pool, other_project, 5)
 
     assert runs_used(pool, signup).claim_tries == 2
-    assert runs_used(pool, search).claim_tries == 5
-    assert runs_used(pool, signup).subject_runs == 3  # sandbox runs and the other project don't count
+    assert runs_used(pool, search).claim_tries == 1
+    assert runs_used(pool, signup).subject_runs == 3  # the other project's runs don't count
     assert next_try_number(pool, signup) == 3
 
     ensure_can_run(pool, signup, RunLimits(max_tries_per_claim=3, max_runs_per_subject=4))

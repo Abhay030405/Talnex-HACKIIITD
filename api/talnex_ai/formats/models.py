@@ -6,16 +6,13 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-Verdict = Literal["works", "partly_works", "broken", "could_not_test", "reviewed_from_code"]
+Verdict = Literal["works", "partly_works", "broken", "could_not_test"]
 Confidence = Literal["high", "medium", "low", "disagree"]
 RoleLevel = Literal["fresher", "junior", "mid", "senior"]
 ClaimSource = Literal["resume", "description", "site"]
-Track = Literal["live", "sandbox", "both"]
-StepKind = Literal["screen", "http", "command"]
-TestType = Literal[
-    "normal", "demo_replay", "known_answer", "repeat", "bad_input", "access",
-    "setup", "route_smoke", "edge_case", "light_load", "repo_tests",
-]
+Track = Literal["live"]
+StepKind = Literal["screen"]
+TestType = Literal["normal", "known_answer", "repeat", "bad_input", "access"]
 
 
 class _Shape(BaseModel):

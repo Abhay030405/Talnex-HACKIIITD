@@ -75,7 +75,7 @@ def summarize(verdicts: dict[str, int]) -> str:
     tested = sum(n for v, n in verdicts.items() if v != "could_not_test")
     if not tested:
         return "Nothing could be tested on the live site."
-    parts = [f"{n} {VERDICT_WORDS[v].lower()}" for v, n in verdicts.items() if n]
+    parts = [f"{verdicts[v]} {word.lower()}" for v, word in VERDICT_WORDS.items() if verdicts.get(v)]
     return f"Tested {tested} claim{'s' if tested != 1 else ''}: " + ", ".join(parts) + "."
 
 

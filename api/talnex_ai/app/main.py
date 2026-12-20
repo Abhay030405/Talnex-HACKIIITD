@@ -180,6 +180,9 @@ def create_app(services: Optional[Services] = None) -> FastAPI:
     async def stream(request: Request, project_id: str, after: int = Query(0, ge=0)):
         project = project_or_404(request, project_id)
         pool = sv(request).pool
+        resume_from = request.headers.get("last-event-id", "")
+        if resume_from.isdigit():  # a browser that reconnects carries on where it stopped
+            after = max(after, int(resume_from))
 
         async def events():
             last, quiet = after, 0.0

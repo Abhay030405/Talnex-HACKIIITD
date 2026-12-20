@@ -101,6 +101,6 @@ def test_allowed_values_match_the_database(pool, table, column, shape):
                WHERE contype = 'c' AND conrelid = %s::regclass""", (table,)).fetchall()
     allowed = None
     for (definition,) in rows:
-        if re.search(rf"\(\({column} = ANY", definition):
+        if re.search(rf"\(\({column} = (ANY|')", definition):
             allowed = set(re.findall(r"'([a-z_]+)'::text", definition))
     assert allowed == set(get_args(shape))

@@ -1,5 +1,4 @@
 import os
-import uuid
 
 import pytest
 
@@ -10,13 +9,16 @@ TEST_DB_ENV = "TALNEX_TEST_DATABASE_URL"
 def db_pool():
     """A pool on a separate test database with the migrations applied. Skips when none is set up.
 
-    Never point this at a real database: the tests empty the jobs table."""
+    Never point this at a real database: the tests empty every table."""
     url = os.environ.get(TEST_DB_ENV, "").strip()
     if not url:
         pytest.skip(f"{TEST_DB_ENV} is not set")
     from talnex_ai.db import open_pool
 
-    pool = open_pool(url, max_size=4)
+    from talnex_ai.db.migrate import migrate
+
+    pool = open_pool(url, max_size=6)
+    migrate(pool)
     yield pool
     pool.close()
 
@@ -24,20 +26,8 @@ def db_pool():
 @pytest.fixture
 def pool(db_pool):
     with db_pool.connection() as conn:
-        conn.execute("DELETE FROM usage_log")
-        conn.execute("DELETE FROM jobs")
+        conn.execute("TRUNCATE usage_log, messages, results, steps, test_runs, tests, claims, projects, batches")
     return db_pool
-
-
-@pytest.fixture
-def target_id():
-    return str(uuid.uuid4())
-
-
-@pytest.fixture
-def target(target_id):
-    """The same random job target, under the shorter name some tests use."""
-    return target_id
 
 
 @pytest.fixture
