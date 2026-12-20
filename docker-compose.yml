@@ -27,70 +27,34 @@ services:
     volumes:
       - s3_data:/data
 
-  # Applies the database migrations once, then stops.
-  migrate:
-    build: ./backend
-    command: ["migrate"]
-    env_file: .env
-    depends_on:
-      postgres:
-        condition: service_healthy
-
+  # The Python FastAPI app: uploads, project boxes, testing (one project at a time) and the chat.
+  # It applies the database migrations when it starts.
   api:
-    build: ./backend
-    command: ["api"]
+    build: ./api
     env_file: .env
     ports:
-      - "${API_PORT}:${API_PORT}"
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
-      s3:
-        condition: service_started
-    healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:${API_PORT}/healthz || exit 1"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-
-  go-worker:
-    build: ./backend
-    command: ["worker"]
-    env_file: .env
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
-      s3:
-        condition: service_started
-    healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:${GO_WORKER_HEALTH_PORT}/healthz || exit 1"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-
-  # Python AI workers. Run more copies to go faster: docker compose up --scale ai-worker=3
-  ai-worker:
-    build: ./ai
-    env_file: .env
+      - "${API_PORT:-8080}:8080"
     volumes:
       # test files the agent may upload (dog photo, test resume); read only
       - ./testdata:/app/testdata:ro
     depends_on:
-      migrate:
-        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
       s3:
         condition: service_started
     healthcheck:
-      test: ["CMD", "python", "-c", "import os,urllib.request as u; u.urlopen('http://localhost:'+os.environ['AI_WORKER_HEALTH_PORT']+'/healthz', timeout=3)"]
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8080/healthz', timeout=3)"]
       interval: 5s
       timeout: 5s
-      retries: 10
+      retries: 20
 
   web:
     build: ./web
     env_file: .env
+    environment:
+      API_BASE_URL: http://api:8080
     ports:
-      - "${WEB_PORT}:3000"
+      - "${WEB_PORT:-3000}:3000"
     depends_on:
       api:
         condition: service_healthy
@@ -99,35 +63,6 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
-
-  # The VM base image every sandbox VM is made from. Built by `docker compose up --build`, then exits at once.
-  sandbox-image:
-    image: talnex-sandbox-full
-    build: ./sandbox/images/full
-    entrypoint: ["true"]
-    restart: "no"
-
-  # The sandbox VM host (architecture section 28): builds and runs a repository in a fresh, time-limited VM. Each VM
-  # is a sibling container on the host's Docker, started through the mounted socket. Callers use SANDBOXD_URL.
-  sandboxd:
-    build:
-      context: ./backend
-      target: sandboxd
-    env_file: .env
-    environment:
-      SANDBOXD_LISTEN_ADDR: 0.0.0.0:7070
-      SANDBOX_DRIVER: docker
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-    depends_on:
-      sandbox-image:
-        condition: service_completed_successfully
-    healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:7070/healthz"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-    restart: unless-stopped
 
   # Optional self-hosted browser for the live test fallback. Off by default; start with:
   #   docker compose --profile browser up -d
@@ -139,7 +74,7 @@ services:
       CONCURRENT: 2
       TIMEOUT: 120000
     ports:
-      - "3000:3000"
+      - "3001:3000"
 
 volumes:
   postgres_data:
