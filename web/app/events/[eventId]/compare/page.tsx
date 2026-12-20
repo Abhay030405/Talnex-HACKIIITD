@@ -6,7 +6,6 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { BADGE_CLASS } from "@/lib/format";
 import { getEventCompare } from "@/lib/project-card";
 import { flagLevelInfo, formatScore, verdictInfo } from "@/lib/report-format";
-import { requireRole } from "@/lib/session";
 import type { BestTeam } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Who built each feature best" };
@@ -49,7 +48,6 @@ function BestTeams({ eventId, teams }: { eventId: string; teams: BestTeam[] }) {
 /** Up to three teams per feature that built it best. Never one winner, no ranking between teams or features. */
 export default async function ComparePage({ params }: { params: Promise<{ eventId: string }> }) {
   const { eventId } = await params;
-  await requireRole("organizer");
 
   const compare = await getEventCompare(eventId);
   if (!compare) notFound();

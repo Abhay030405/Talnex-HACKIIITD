@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { FormAside } from "@/components/forms/FormAside";
 import { RecruiterForm } from "@/components/forms/RecruiterForm";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { requireRole } from "@/lib/session";
 
 export const metadata: Metadata = { title: "New recruiter check" };
 
@@ -23,7 +22,6 @@ const NOTES = [
 ];
 
 export default async function NewRecruiterPage() {
-  await requireRole("recruiter");
 
   return (
     <div className="stack">

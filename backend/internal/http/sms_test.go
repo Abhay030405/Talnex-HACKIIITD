@@ -23,7 +23,7 @@ const gatewayKey = "gateway-key-0123456789"
 func smsServer(t *testing.T, key string) *httptest.Server {
 	t.Helper()
 	h := apihttp.NewHandler(apihttp.Options{
-		Pool: dbtest.Pool(t), AuthSecret: secret, WebOrigin: "http://localhost:3000", SMSGatewayKey: key,
+		Pool: dbtest.Pool(t), WebOrigin: "http://localhost:3000", SMSGatewayKey: key,
 		Log: slog.New(slog.NewTextHandler(io.Discard, nil)),
 	})
 	srv := httptest.NewServer(h)

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import Callable, ContextManager, Optional
 
@@ -73,15 +74,17 @@ def run_plan(
     connect: Connector = driver_module.connect,
     on_event: Optional[Callable[..., None]] = None,
     record_as: Optional[str] = None,
+    since: Optional[datetime] = None,
 ) -> RunRecord:
     """Run one plan. Raises LimitReached when a run limit is hit (nothing is created then).
 
-    `record_as` is a one-off test (Ask TalNex): no run or step rows are written, so it can never change a result
-    or a score; its screenshots and live screen are kept under that id instead."""
+    `since` is when the current check started: the run limits count only runs made since then, so "Check again"
+    gets fresh limits. `record_as` is a one-off test (Ask TalNex): no run or step rows are written, so it can never
+    change a result or a score; its screenshots and live screen are kept under that id instead."""
     if record_as is None:
         if claim.id is None:
             raise ValueError("the claim must be saved before it can be tested")
-        ensure_can_run(pool, claim.id, limits)
+        ensure_can_run(pool, claim.id, limits, since)
         try_number = next_try_number(pool, claim.id) or 1
         run_id = store.create_run(pool, claim.id, try_number, plan.test_type, method="browser")
     else:

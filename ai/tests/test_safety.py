@@ -140,5 +140,26 @@ def test_limits_count_tries_per_claim_and_live_runs_per_project(pool, project_cl
         ensure_can_run(pool, signup, RunLimits(max_tries_per_claim=3, max_runs_per_subject=3))
 
 
+def test_check_again_gets_fresh_limits_but_a_retry_in_the_same_check_does_not(pool, project_claims):
+    # Found by hand: after one full check, "Check again" stopped every claim with "already tried this claim 3 times".
+    signup, _search, _other = project_claims
+    limits = RunLimits(max_tries_per_claim=3, max_runs_per_subject=30)
+    with pool.connection() as conn:
+        conn.execute("""INSERT INTO test_runs (claim_id, try_number, track, test_type, started_at)
+                        SELECT %s, n, 'live', 'normal', now() - interval '1 hour' FROM generate_series(1, 3) n""", (signup,))
+        second_check = conn.execute("SELECT now()").fetchone()[0]
+    with pytest.raises(LimitReached, match="tried this claim 3 times"):
+        ensure_can_run(pool, signup, limits)                  # counted over all checks: blocked
+    ensure_can_run(pool, signup, limits, since=second_check)  # the new check starts fresh
+    fresh = runs_used(pool, signup, since=second_check)
+    assert (fresh.claim_tries, fresh.subject_runs) == (0, 0)
+
+    with pool.connection() as conn:  # three tries inside the second check use up its limit, even after a crash and retry
+        conn.execute("""INSERT INTO test_runs (claim_id, try_number, track, test_type, started_at)
+                        SELECT %s, n, 'live', 'normal', now() FROM generate_series(4, 6) n""", (signup,))
+    with pytest.raises(LimitReached, match="tried this claim 3 times"):
+        ensure_can_run(pool, signup, limits, since=second_check)
+
+
 def test_an_unknown_claim_has_used_nothing(pool):
     assert runs_used(pool, str(uuid.uuid4())).claim_tries == 0

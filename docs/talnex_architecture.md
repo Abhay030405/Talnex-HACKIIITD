@@ -100,7 +100,7 @@ flowchart TB
 
 | Part | Choice | Job |
 |---|---|---|
-| Website | **Next.js** | Forms, dashboards, proof cards, comparisons, reports; login with Auth.js (email + Google) |
+| Website | **Next.js** | Forms, dashboards, proof cards, comparisons, reports; no sign-in (one shared website, section 23) |
 | Backend | **Go** | Public API, login checks, job orchestration, GitHub API, Codeforces API, R2 links, database migrations |
 | AI services | **Python** | Everything that uses a model or the agent: video, claims, test plans, TinyFish runs, proof checks, copy detection, scoring |
 | Database | **PostgreSQL** | All facts and results, plus the job queue |
@@ -658,7 +658,7 @@ The hand-off shapes between Go, Python and the website. Stored as JSON, describe
 | Sandbox logs and HTTP records | `sandbox/{project}/{run}/` (build log, run log, one request/response file per step) | Life of the event / report |
 | Walkthrough question audio | `voice/{owner}/{question}` | Deleted as soon as it is turned into text |
 
-- The website never gets direct access to R2. The Go API hands out **short-lived view links** only to the owner.
+- The website never gets direct access to R2. The Go API hands out **short-lived view links**.
 - Files are uploaded by the workers that create them.
 
 ---
@@ -677,8 +677,8 @@ flowchart LR
 | Never-blame ladder before "broken" | Python `testing/retries` + `testing/proof_check` |
 | Page text, README and video speech are data, never orders | Every prompt + Python `safety/hidden_instructions` |
 | Never pay, delete or message real users; all test data labelled "TalNex test" | Python `safety/site_rules`, added to every agent task |
-| Run limits: 3 tries per claim, 30 agent runs per project | Python `safety/site_rules` |
-| Results private to the owner | Go API checks the owner on every request |
+| Run limits: 3 tries per claim, 30 agent runs per project, per check ("Check again" starts with fresh limits) | Python `safety/site_rules` |
+| No sign-in: one shared website where everyone sees everyone's work | Go API runs every request as one built-in shared account (`backend/internal/auth`); the owner columns stay only so new rows have an owner |
 | Test logins never stored in our database | TinyFish Vault |
 | Resume data deleted after the report (India DPDP Act 2023) | Go cleanup job + R2 delete |
 | Secrets only in environment settings, never in code or images | Docker env files, host settings |
@@ -725,7 +725,7 @@ flowchart TB
   GW --> EXT2[GitHub · Codeforces]
 ```
 
-**Environment settings needed:** TinyFish key, OpenRouter key, GitHub token, R2 keys and bucket, Postgres address, Auth.js secret and Google login keys, AgentMail key, AgentCall key, SMS gateway key. The team LeetCode account and team Google/GitHub sessions stay in TinyFish Vault.
+**Environment settings needed:** TinyFish key, OpenRouter key, GitHub token, R2 keys and bucket, Postgres address, AgentMail key, AgentCall key, SMS gateway key. The team LeetCode account and team Google/GitHub sessions stay in TinyFish Vault.
 
 ---
 
@@ -743,7 +743,7 @@ talnex/
 ├── web/                              Next.js website
 │   ├── Dockerfile
 │   ├── app/
-│   │   ├── login/                    sign in
+│   │   ├── login/                    pick a side (recruiter or organizer)
 │   │   ├── new/
 │   │   │   ├── hackathon/            event setup, criteria, add projects
 │   │   │   └── recruiter/            resume upload
@@ -767,7 +767,7 @@ talnex/
 │   │   └── sandboxd/                 starts the VM host daemon (runs on the sandbox host)
 │   ├── internal/
 │   │   ├── http/                     routes, request checks
-│   │   ├── auth/                     checks the website login, owner checks
+│   │   ├── auth/                     the one shared account (no sign-in)
 │   │   ├── events/                   events and criteria
 │   │   ├── projects/                 projects, start check, re-run
 │   │   ├── candidates/               recruiter checks

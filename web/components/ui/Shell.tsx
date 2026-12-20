@@ -1,5 +1,5 @@
-import { signOut } from "@/auth";
-import { LogoutIcon } from "@/components/ui/Icons";
+import Link from "next/link";
+
 import { ShellFrame } from "@/components/ui/ShellFrame";
 import { Logo } from "@/components/ui/Logo";
 import { ShellNav, type ShellNavItem } from "@/components/ui/ShellNav";
@@ -18,13 +18,8 @@ const NAV: Record<Role, ShellNavItem[]> = {
   ],
 };
 
-/** The signed-in frame: a sidebar with the role's own pages and a top bar with the person. */
-export function Shell({ role, name, children }: { role: Role; name: string; children: React.ReactNode }) {
-  async function leave() {
-    "use server";
-    await signOut({ redirectTo: "/" });
-  }
-
+/** The workspace frame: a sidebar with the side's own pages and a top bar. There is no sign-in. */
+export function Shell({ role, children }: { role: Role; children: React.ReactNode }) {
   return (
     <ShellFrame>
       <a className="skip-link" href="#main">
@@ -40,18 +35,9 @@ export function Shell({ role, name, children }: { role: Role; name: string; chil
       <div className="shell__body">
         <header className="shell__top">
           <span className="shell__crumb">{ROLE_NAMES[role]} workspace</span>
-          <div className="shell__user">
-            <span className="shell__avatar" aria-hidden="true">
-              {name.trim().slice(0, 1).toUpperCase() || "?"}
-            </span>
-            <span className="shell__name">{name}</span>
-            <form action={leave}>
-              <button type="submit" className="button button--ghost button--sm">
-                <LogoutIcon size={16} />
-                Sign out
-              </button>
-            </form>
-          </div>
+          <Link href={homePath(role === "recruiter" ? "organizer" : "recruiter")} className="button button--ghost button--sm">
+            Switch to {role === "recruiter" ? ROLE_NAMES.organizer.toLowerCase() : ROLE_NAMES.recruiter.toLowerCase()}
+          </Link>
         </header>
         <main className="shell__main" id="main">
           {children}

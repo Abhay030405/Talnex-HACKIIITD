@@ -4,14 +4,12 @@ import { notFound, redirect } from "next/navigation";
 import { ConfirmForm } from "@/components/forms/ConfirmForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { getCandidateFound } from "@/lib/found";
-import { requireRole } from "@/lib/session";
 import { roleLabel } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Confirm what was found" };
 
 export default async function ConfirmCandidatePage({ params }: { params: Promise<{ candidateId: string }> }) {
   const { candidateId } = await params;
-  await requireRole("recruiter");
 
   const found = await getCandidateFound(candidateId);
   if (!found) notFound();

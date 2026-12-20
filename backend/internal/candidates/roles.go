@@ -179,9 +179,9 @@ func scanRole(row pgx.Row) (Role, error) {
 	return r, nil
 }
 
-// GetRole reads one of the owner's roles with its criteria and candidates.
-func (s *Store) GetRole(ctx context.Context, ownerID, id string) (Role, error) {
-	r, err := scanRole(s.pool.QueryRow(ctx, `SELECT `+roleColumns+` FROM roles r WHERE r.id = $1::uuid AND r.owner_id = $2::uuid`, id, ownerID))
+// GetRole reads one role with its criteria and candidates. There is no sign-in, so every caller sees every role.
+func (s *Store) GetRole(ctx context.Context, _, id string) (Role, error) {
+	r, err := scanRole(s.pool.QueryRow(ctx, `SELECT `+roleColumns+` FROM roles r WHERE r.id = $1::uuid`, id))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Role{}, ErrRoleNotFound
 	}
@@ -215,9 +215,9 @@ func (s *Store) GetRole(ctx context.Context, ownerID, id string) (Role, error) {
 	return r, cands.Err()
 }
 
-// ListRoles is the owner's roles, newest first, without criteria or candidates.
-func (s *Store) ListRoles(ctx context.Context, ownerID string) ([]Role, error) {
-	rows, err := s.pool.Query(ctx, `SELECT `+roleColumns+` FROM roles r WHERE r.owner_id = $1::uuid ORDER BY r.created_at DESC`, ownerID)
+// ListRoles is every role, newest first, without criteria or candidates.
+func (s *Store) ListRoles(ctx context.Context, _ string) ([]Role, error) {
+	rows, err := s.pool.Query(ctx, `SELECT `+roleColumns+` FROM roles r ORDER BY r.created_at DESC`)
 	if err != nil {
 		return nil, fmt.Errorf("list roles: %w", err)
 	}
@@ -233,10 +233,10 @@ func (s *Store) ListRoles(ctx context.Context, ownerID string) ([]Role, error) {
 	return out, rows.Err()
 }
 
-// roleLevelOf is the role's level when the owner owns it, for a candidate created under it.
-func (s *Store) roleLevelOf(ctx context.Context, ownerID, roleID string) (string, error) {
+// roleLevelOf is the role's level, for a candidate created under it.
+func (s *Store) roleLevelOf(ctx context.Context, _, roleID string) (string, error) {
 	var level string
-	err := s.pool.QueryRow(ctx, `SELECT role_level FROM roles WHERE id = $1::uuid AND owner_id = $2::uuid`, roleID, ownerID).Scan(&level)
+	err := s.pool.QueryRow(ctx, `SELECT role_level FROM roles WHERE id = $1::uuid`, roleID).Scan(&level)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return "", ErrRoleNotFound
 	}
@@ -288,8 +288,8 @@ func (s *Store) UpdateRole(ctx context.Context, ownerID, id string, n NewRole) (
 	tag, err := tx.Exec(ctx, `
 		UPDATE roles SET title = $3, job_description = $4, person_wanted = $5, skills = $6, role_level = $7,
 		       checks = $8::jsonb, auto_confirm = $9, updated_at = now()
-		 WHERE id = $1::uuid AND owner_id = $2::uuid`,
-		id, ownerID, n.Title, n.JobDescription, n.PersonWanted, n.Skills, n.RoleLevel, checks, auto)
+		 WHERE id = $1::uuid`,
+		id, n.Title, n.JobDescription, n.PersonWanted, n.Skills, n.RoleLevel, checks, auto)
 	if err != nil {
 		return Role{}, fmt.Errorf("update role: %w", err)
 	}

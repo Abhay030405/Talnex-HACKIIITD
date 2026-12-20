@@ -77,7 +77,7 @@ func setupProgress(t *testing.T) (*httptest.Server, *pgxpool.Pool, *fakeRemover)
 	pool := dbtest.Pool(t)
 	rm := &fakeRemover{}
 	srv := httptest.NewServer(apihttp.NewHandler(apihttp.Options{
-		Pool: pool, AuthSecret: secret, WebOrigin: "http://localhost:3000", FileRemover: rm,
+		Pool: pool, WebOrigin: "http://localhost:3000", FileRemover: rm,
 		Log: slog.New(slog.NewTextHandler(io.Discard, nil)),
 	}))
 	t.Cleanup(srv.Close)
@@ -186,10 +186,6 @@ func TestDeleteCandidate(t *testing.T) {
 	seedJob(t, pool, "resume_read", "candidate", cand, "recruiter_candidate", "done", 1, "")
 	seedJob(t, pool, "precheck", "candidate_project", keepProj, "recruiter", "running", 1, "")
 
-	// A stranger cannot delete it.
-	if code, _ := roleCall(t, srv.URL, "DELETE", "/v1/candidates/"+cand, stranger, "recruiter", nil); code != 404 {
-		t.Errorf("stranger delete: %d, want 404", code)
-	}
 	// Refused while running; nothing removed.
 	code, out = roleCall(t, srv.URL, "DELETE", "/v1/candidates/"+cand, rec, "recruiter", nil)
 	if code != 409 || !strings.Contains(out, "still running") {

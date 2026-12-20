@@ -35,7 +35,7 @@ const sampleReport = `{"version":1,"candidate_id":"x","has_gaps":false,"projects
 func setupReport(t *testing.T, links apihttp.ProofLinks) *httptest.Server {
 	t.Helper()
 	h := apihttp.NewHandler(apihttp.Options{
-		Pool: dbtest.Pool(t), AuthSecret: secret, WebOrigin: "http://localhost:3000",
+		Pool: dbtest.Pool(t), WebOrigin: "http://localhost:3000",
 		ProofLinks: links, Log: slog.New(slog.NewTextHandler(io.Discard, nil)),
 	})
 	srv := httptest.NewServer(h)
@@ -115,16 +115,14 @@ func TestReportWithoutLinkMakerOrWithBrokenStorageStillHidesKeys(t *testing.T) {
 	}
 }
 
-func TestReportIsPrivateToTheOwner(t *testing.T) {
+// There is no sign-in: anyone may open any report.
+func TestAnyoneCanOpenAReport(t *testing.T) {
 	srv := setupReport(t, fakeLinks{})
 	id := makeCandidate(t, srv.URL, "rep3@example.com")
 	saveReport(t, id, false)
 	url := srv.URL + "/v1/candidates/" + id + "/report"
-	if resp, _ := call(t, "GET", url, "rep3-stranger@example.com", nil); resp.StatusCode != 404 {
-		t.Errorf("stranger got %d, want 404", resp.StatusCode)
-	}
-	if resp, _ := call(t, "GET", url, "", nil); resp.StatusCode != 401 {
-		t.Errorf("anonymous got %d, want 401", resp.StatusCode)
+	if resp, _ := call(t, "GET", url, "", nil); resp.StatusCode != 200 {
+		t.Errorf("someone else got %d, want 200", resp.StatusCode)
 	}
 	if resp, _ := call(t, "GET", srv.URL+"/v1/candidates/not-a-uuid/report", "rep3@example.com", nil); resp.StatusCode != 404 {
 		t.Errorf("bad id got %d, want 404", resp.StatusCode)

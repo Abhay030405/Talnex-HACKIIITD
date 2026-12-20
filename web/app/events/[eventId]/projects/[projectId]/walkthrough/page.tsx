@@ -5,7 +5,6 @@ import { TourWorkspace } from "@/components/tour/TourWorkspace";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ApiError, apiFetch } from "@/lib/api";
 import { getProject } from "@/lib/project-card";
-import { requireRole } from "@/lib/session";
 import { isTourId, tourPath, type Tour } from "@/lib/tour";
 
 export const metadata: Metadata = { title: "Walk-through" };
@@ -20,7 +19,6 @@ export default async function ProjectWalkthroughPage({
 }) {
   const { eventId, projectId } = await params;
   const { tour: tourId } = await searchParams;
-  await requireRole("organizer");
   const project = await getProject(projectId);
   if (!project || project.event_id !== eventId) notFound();
 

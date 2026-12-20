@@ -4,14 +4,14 @@ const DOORS = [
   {
     title: "For hackathon organizers",
     text: "Add each team's live site, repository and demo video. Before judging starts you have a proof card per team, code written before the event flagged, and the teams that built each feature best.",
-    href: "/login/organizer",
-    go: "Sign in as an organizer",
+    href: "/organizer",
+    go: "I run a hackathon",
   },
   {
     title: "For recruiters",
     text: "Upload a resume and confirm the projects TalNex finds. You get a proof report for the interview: what really works, who wrote the code, and what the coding profiles suggest.",
-    href: "/login/recruiter",
-    go: "Sign in as a recruiter",
+    href: "/recruiter",
+    go: "I am a recruiter",
   },
 ];
 

@@ -12,6 +12,13 @@ const config: NextConfig = {
   experimental: { serverActions: { bodySizeLimit: FORM_BODY_LIMIT } },
   // The docs API reference reads the spec copy when its pages are built (lib/docs/openapi.ts).
   outputFileTracingIncludes: { "/docs/**": ["./content/openapi.yaml"] },
+  // The old sign-in pages: there is no sign-in any more, so they open the side straight away.
+  async redirects() {
+    return [
+      { source: "/login/recruiter", destination: "/recruiter", permanent: false },
+      { source: "/login/organizer", destination: "/organizer", permanent: false },
+    ];
+  },
 };
 
 // The docs section (/docs) is MDX through fumadocs.

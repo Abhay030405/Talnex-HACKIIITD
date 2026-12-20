@@ -61,12 +61,19 @@ func TestARoleIsSavedWithItsCriteriaAndCandidatesJoinIt(t *testing.T) {
 		ID    string `json:"id"`
 		Count int    `json:"candidate_count"`
 	}
-	if code != 200 || json.Unmarshal([]byte(out), &list) != nil || len(list) != 1 || list[0].ID != role || list[0].Count != 1 {
+	// The list is shared by everyone, so it may hold other roles too; this one must be there with its candidate.
+	found := false
+	if code == 200 && json.Unmarshal([]byte(out), &list) == nil {
+		for _, r := range list {
+			found = found || (r.ID == role && r.Count == 1)
+		}
+	}
+	if !found {
 		t.Errorf("list roles = %d %s", code, out)
 	}
 }
 
-func TestRolesAreCheckedAndPrivate(t *testing.T) {
+func TestRolesAreChecked(t *testing.T) {
 	srv, _, _ := setupProgress(t)
 	rec, other := newRecruiter(), newRecruiter()
 	for _, bad := range []map[string]any{
@@ -81,11 +88,12 @@ func TestRolesAreCheckedAndPrivate(t *testing.T) {
 	}
 	code, out := roleCall(t, srv.URL, "POST", "/v1/roles", rec, "recruiter", map[string]any{"title": "Mine"})
 	role := idOf(t, code, out)
-	if code, _ := roleCall(t, srv.URL, "GET", "/v1/roles/"+role, other, "recruiter", nil); code != 404 {
-		t.Errorf("another recruiter read the role: %d", code)
+	// There is no sign-in: anyone may read and use any role.
+	if code, _ := roleCall(t, srv.URL, "GET", "/v1/roles/"+role, other, "recruiter", nil); code != 200 {
+		t.Errorf("someone else could not read the role: %d", code)
 	}
-	if code, _ := roleCall(t, srv.URL, "POST", "/v1/candidates", other, "recruiter", map[string]any{"role_id": role}); code != 400 {
-		t.Errorf("another recruiter used the role: %d", code)
+	if code, _ := roleCall(t, srv.URL, "POST", "/v1/candidates", other, "recruiter", map[string]any{"role_id": role}); code != 201 {
+		t.Errorf("someone else could not use the role: %d", code)
 	}
 	if code, _ := roleCall(t, srv.URL, "GET", "/v1/roles/not-an-id", rec, "recruiter", nil); code != 404 {
 		t.Errorf("a bad id: %d", code)

@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { RoleLiveWall } from "@/components/live/RoleLiveWall";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ApiError, apiFetch } from "@/lib/api";
-import { requireRole } from "@/lib/session";
 import type { JobRole } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Watch the role live" };
@@ -12,7 +11,6 @@ export const metadata: Metadata = { title: "Watch the role live" };
 const MAX_TILES = 24;
 
 export default async function RoleLivePage({ params }: { params: Promise<{ roleId: string }> }) {
-  await requireRole("recruiter");
   const { roleId } = await params;
   let role: JobRole;
   try {

@@ -6,24 +6,21 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { StatTile } from "@/components/ui/StatTile";
 import { BADGE_CLASS, EVENT_STATE_BADGE, formatDateRange } from "@/lib/format";
 import { load } from "@/lib/load";
-import { requireRole } from "@/lib/session";
 import { eventState, modeLabel, roleLabel, type EventState, type EventSummary } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Events" };
 
 export default async function OrganizerWorkspace() {
-  const session = await requireRole("organizer");
   const { data, problem } = await load<EventSummary[]>("/v1/events", "your events");
   const events = data ?? [];
   const now = new Date();
   const count = (state: EventState) => events.filter((e) => eventState(e, now) === state).length;
-  const name = session.user.name || session.user.email || "there";
 
   return (
     <div className="stack">
       <PageHeader
         title="Events"
-        lead={`Welcome back, ${name}. Check every submission before judging starts.`}
+        lead="Check every submission before judging starts."
         actions={
           <Link href="/new/hackathon" className="button button--primary">
             <PlusIcon size={16} />

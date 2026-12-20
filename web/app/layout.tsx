@@ -3,12 +3,8 @@ import { GeistSans } from "geist/font/sans";
 import type { Metadata } from "next";
 import { Archivo } from "next/font/google";
 
-import { auth } from "@/auth";
+import { Chrome } from "@/components/ui/Chrome";
 import { INTRO_GATE, IntroSplash } from "@/components/ui/IntroSplash";
-import { Nav } from "@/components/ui/Nav";
-import { Shell } from "@/components/ui/Shell";
-import { SiteFooter } from "@/components/ui/SiteFooter";
-import { SmoothScroll } from "@/components/ui/SmoothScroll";
 
 import "./globals.css";
 
@@ -24,10 +20,8 @@ export const metadata: Metadata = {
     "TalNex opens a project like a real person would and shows what actually works, so organizers and recruiters do not have to check by hand.",
 };
 
-/** Signed-in people with a role get their workspace frame; everyone else gets the public pages. */
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const user = (await auth())?.user;
-
+/** Workspace pages get their side's frame and everything else the public one; the page address decides (Chrome). */
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning className={`${GeistSans.variable} ${GeistMono.variable} ${archivo.variable}`}>
       <head>
@@ -35,20 +29,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body>
         <IntroSplash />
-        {user?.role ? (
-          <Shell role={user.role} name={user.name || user.email || "You"}>
-            {children}
-          </Shell>
-        ) : (
-          <SmoothScroll>
-            <a className="skip-link" href="#main">
-              Skip to content
-            </a>
-            <Nav />
-            <main id="main">{children}</main>
-            <SiteFooter />
-          </SmoothScroll>
-        )}
+        <Chrome>{children}</Chrome>
       </body>
     </html>
   );

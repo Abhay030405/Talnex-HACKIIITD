@@ -8,20 +8,16 @@ import (
 	nethttp "net/http"
 	"net/http/httptest"
 	"testing"
-	"time"
 
-	"github.com/Abhay030405/Talnex-HACKIIITD/backend/internal/auth"
 	"github.com/Abhay030405/Talnex-HACKIIITD/backend/internal/db/dbtest"
 	apihttp "github.com/Abhay030405/Talnex-HACKIIITD/backend/internal/http"
 )
-
-const secret = "0123456789abcdef0123"
 
 func setup(t *testing.T) *httptest.Server {
 	t.Helper()
 	pool := dbtest.Pool(t)
 	h := apihttp.NewHandler(apihttp.Options{
-		Pool: pool, AuthSecret: secret, WebOrigin: "http://localhost:3000",
+		Pool: pool, WebOrigin: "http://localhost:3000",
 		EnableDevEndpoints: true, Log: slog.New(slog.NewTextHandler(io.Discard, nil)),
 	})
 	srv := httptest.NewServer(h)
@@ -37,10 +33,6 @@ func call(t *testing.T, method, url, email string, body any) (*nethttp.Response,
 		rd = bytes.NewReader(raw)
 	}
 	req, _ := nethttp.NewRequest(method, url, rd)
-	if email != "" {
-		tok, _ := auth.Sign(secret, email, "", time.Minute)
-		req.Header.Set("Authorization", "Bearer "+tok)
-	}
 	resp, err := nethttp.DefaultClient.Do(req)
 	if err != nil {
 		t.Fatal(err)
@@ -65,17 +57,18 @@ func TestHealthNeedsNoSignIn(t *testing.T) {
 	}
 }
 
-func TestPrivateRoutesNeedSignIn(t *testing.T) {
+// There is no sign-in: every route works without a token, as the one shared account.
+func TestRoutesNeedNoSignIn(t *testing.T) {
 	srv := setup(t)
-	for _, path := range []string{"/v1/me", "/v1/events", "/v1/candidates"} {
+	for _, path := range []string{"/v1/me", "/v1/events", "/v1/candidates", "/v1/roles"} {
 		resp, _ := call(t, "GET", srv.URL+path, "", nil)
-		if resp.StatusCode != 401 {
-			t.Errorf("%s without a token: status %d, want 401", path, resp.StatusCode)
+		if resp.StatusCode != 200 {
+			t.Errorf("%s without a token: status %d, want 200", path, resp.StatusCode)
 		}
 	}
 }
 
-func TestOnlyTheOwnerCanSeeAnEvent(t *testing.T) {
+func TestEveryoneSeesEveryEvent(t *testing.T) {
 	srv := setup(t)
 	resp, out := call(t, "POST", srv.URL+"/v1/events", "owner-a@example.com", eventBody())
 	if resp.StatusCode != 201 {
@@ -93,21 +86,23 @@ func TestOnlyTheOwnerCanSeeAnEvent(t *testing.T) {
 	if resp, _ := call(t, "GET", srv.URL+"/v1/events/"+created.ID, "owner-a@example.com", nil); resp.StatusCode != 200 {
 		t.Errorf("owner got %d", resp.StatusCode)
 	}
-	// Someone else gets "not found", the same answer as for an event that does not exist.
-	if resp, _ := call(t, "GET", srv.URL+"/v1/events/"+created.ID, "owner-b@example.com", nil); resp.StatusCode != 404 {
-		t.Errorf("stranger got %d, want 404", resp.StatusCode)
+	// There is no sign-in, so anyone else sees it too.
+	if resp, _ := call(t, "GET", srv.URL+"/v1/events/"+created.ID, "", nil); resp.StatusCode != 200 {
+		t.Errorf("someone else got %d, want 200", resp.StatusCode)
 	}
 	if resp, _ := call(t, "GET", srv.URL+"/v1/events/not-a-uuid", "owner-a@example.com", nil); resp.StatusCode != 404 {
 		t.Errorf("malformed id got %d, want 404", resp.StatusCode)
 	}
 
-	_, listB := call(t, "GET", srv.URL+"/v1/events", "owner-b@example.com", nil)
+	_, listB := call(t, "GET", srv.URL+"/v1/events", "", nil)
 	var events []map[string]any
 	_ = json.Unmarshal(listB, &events)
+	found := false
 	for _, e := range events {
-		if e["id"] == created.ID {
-			t.Error("another owner's event appears in the list")
-		}
+		found = found || e["id"] == created.ID
+	}
+	if !found {
+		t.Error("the event is missing from the shared list")
 	}
 }
 
@@ -135,7 +130,7 @@ func TestEventValidation(t *testing.T) {
 	}
 }
 
-func TestCandidateCreateAndOwnership(t *testing.T) {
+func TestCandidateCreate(t *testing.T) {
 	srv := setup(t)
 	resp, out := call(t, "POST", srv.URL+"/v1/candidates", "r1@example.com", map[string]any{
 		"label": "Asha", "role_level": "junior",
@@ -152,8 +147,8 @@ func TestCandidateCreateAndOwnership(t *testing.T) {
 	if c.CodingHandles["codeforces"] != "asha_cf" {
 		t.Errorf("handles = %v", c.CodingHandles)
 	}
-	if resp, _ := call(t, "GET", srv.URL+"/v1/candidates/"+c.ID, "r2@example.com", nil); resp.StatusCode != 404 {
-		t.Errorf("stranger got %d, want 404", resp.StatusCode)
+	if resp, _ := call(t, "GET", srv.URL+"/v1/candidates/"+c.ID, "", nil); resp.StatusCode != 200 {
+		t.Errorf("someone else got %d, want 200", resp.StatusCode)
 	}
 	if resp, _ := call(t, "POST", srv.URL+"/v1/candidates", "r1@example.com", map[string]any{
 		"coding_handles": map[string]string{"hackerrank": "x"}}); resp.StatusCode != 400 {

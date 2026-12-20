@@ -11,11 +11,9 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/google/uuid"
 
-	"github.com/Abhay030405/Talnex-HACKIIITD/backend/internal/auth"
 	"github.com/Abhay030405/Talnex-HACKIIITD/backend/internal/db/dbtest"
 	apihttp "github.com/Abhay030405/Talnex-HACKIIITD/backend/internal/http"
 )
@@ -24,7 +22,7 @@ func setupWalkthrough(t *testing.T, limits apihttp.WalkthroughLimits) (*httptest
 	t.Helper()
 	files := &fakeFiles{saved: map[string][]byte{}}
 	h := apihttp.NewHandler(apihttp.Options{
-		Pool: dbtest.Pool(t), AuthSecret: secret, WebOrigin: "http://localhost:3000",
+		Pool: dbtest.Pool(t), WebOrigin: "http://localhost:3000",
 		Files: files, ProofLinks: viewLinks{}, Walkthrough: limits,
 		Log: slog.New(slog.NewTextHandler(io.Discard, nil)),
 	})
@@ -42,8 +40,6 @@ func postAudio(t *testing.T, url, email, role string, data []byte) (int, string)
 	_ = mw.Close()
 	req, _ := nethttp.NewRequest("POST", url, &body)
 	req.Header.Set("Content-Type", mw.FormDataContentType())
-	tok, _ := auth.SignWithRole(secret, email, "", role, time.Minute)
-	req.Header.Set("Authorization", "Bearer "+tok)
 	resp, err := nethttp.DefaultClient.Do(req)
 	if err != nil {
 		t.Fatal(err)
@@ -149,7 +145,7 @@ func TestWalkthroughRules(t *testing.T) {
 	}
 }
 
-func TestWalkthroughAnswerGetsViewLinksAndIsPrivate(t *testing.T) {
+func TestWalkthroughAnswerGetsViewLinks(t *testing.T) {
 	srv, _ := setupWalkthrough(t, apihttp.WalkthroughLimits{AudioMaxBytes: 100, QuestionsPerDay: 10})
 	email := "walkv-" + uuid.NewString()[:8] + "@example.com"
 	project := walkProject(t, srv, email)
@@ -169,9 +165,6 @@ func TestWalkthroughAnswerGetsViewLinksAndIsPrivate(t *testing.T) {
 	if code != 200 || strings.Contains(out, `"key"`) || !strings.Contains(out, `"view_url":"https://files.example/view/screens/p/r/1`) ||
 		!strings.Contains(out, `"status":"done"`) || !strings.Contains(out, `"answered_at":"20`) {
 		t.Errorf("answer: %d %s", code, out)
-	}
-	if code, _ := roleCall(t, srv.URL, "GET", "/v1/walkthroughs/"+w.ID, "other-"+email, "organizer", nil); code != 404 {
-		t.Errorf("stranger: %d, want 404", code)
 	}
 }
 

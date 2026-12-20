@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { BackIcon } from "@/components/ui/Icons";
 
-/** The title block of every signed-in page. `back` puts a clear way out at the top. */
+/** The title block of every workspace page. `back` puts a clear way out at the top. */
 export function PageHeader({
   title,
   lead,

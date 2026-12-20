@@ -1,0 +1,503 @@
+{
+  "when": "2026-10-24 19:17 UTC",
+  "runs": [
+    {
+      "index": 1,
+      "subject_id": "b994feb1-bcaa-4170-bf81-a5acbd9f79d9",
+      "finished": true,
+      "seconds": 138.10900000000038,
+      "cost_usd": 0.0,
+      "talnex": null,
+      "coverage": null,
+      "flags": [],
+      "claims": {
+        "GET /tasks lists tasks, filters with ?done=true or false and sorts by priority, highest first": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "GET /tasks/<id> returns one task or 404": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "The project builds and starts from its instructions": {
+          "verdict": "works",
+          "confidence": "high",
+          "feature_score": null,
+          "reason": ""
+        },
+        "DELETE /tasks/<id> answers 404 for an id that does not exist": {
+          "verdict": "could_not_test",
+          "confidence": "disagree",
+          "feature_score": null,
+          "reason": ""
+        },
+        "POST /tasks refuses a priority that is not a whole number from 1 to 5 with 400": {
+          "verdict": "broken",
+          "confidence": "high",
+          "feature_score": null,
+          "reason": ""
+        },
+        "POST /tasks answers bad input without crashing": {
+          "verdict": "partly_works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "POST /tasks/<int:task_id>/complete answers bad input without crashing": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "The app answers ten requests at the same time without crashing": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "POST /tasks/<id>/complete marks a task done and answers 404 for an unknown id": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "POST /tasks creates a task and refuses a missing title with 400": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "PATCH /tasks/<int:task_id> answers bad input without crashing": {
+          "verdict": "partly_works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "GET /health returns status ok": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "GET /stats returns the correct total, done and open counts": {
+          "verdict": "partly_works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "GET /tasks/<int:task_id> answers bad input without crashing": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "PATCH /tasks/<id> renames a task and refuses an empty title with 400": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        }
+      }
+    },
+    {
+      "index": 2,
+      "subject_id": "007fb2bf-7c41-47c6-8679-af188ee6b2dc",
+      "finished": true,
+      "seconds": 246.20300000000134,
+      "cost_usd": 0.0,
+      "talnex": null,
+      "coverage": null,
+      "flags": [],
+      "claims": {
+        "GET /health returns status ok": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "POST /tasks creates a task and refuses a missing title with 400": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "POST /tasks refuses a priority that is not a whole number from 1 to 5 with 400": {
+          "verdict": "broken",
+          "confidence": "high",
+          "feature_score": null,
+          "reason": ""
+        },
+        "GET /tasks lists tasks, filters with ?done=true or false and sorts by priority, highest first": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "GET /tasks/<id> returns one task or 404": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "PATCH /tasks/<id> renames a task and refuses an empty title with 400": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "POST /tasks/<id>/complete marks a task done and answers 404 for an unknown id": {
+          "verdict": "partly_works",
+          "confidence": "low",
+          "feature_score": null,
+          "reason": ""
+        },
+        "DELETE /tasks/<id> answers 404 for an id that does not exist": {
+          "verdict": "could_not_test",
+          "confidence": "disagree",
+          "feature_score": null,
+          "reason": ""
+        },
+        "GET /stats returns the correct total, done and open counts": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "The project builds and starts from its instructions": {
+          "verdict": "works",
+          "confidence": "high",
+          "feature_score": null,
+          "reason": ""
+        },
+        "POST /tasks answers bad input without crashing": {
+          "verdict": "partly_works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "PATCH /tasks/<int:task_id> answers bad input without crashing": {
+          "verdict": "partly_works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "GET /tasks/<int:task_id> answers bad input without crashing": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "POST /tasks/<int:task_id>/complete answers bad input without crashing": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "The app answers ten requests at the same time without crashing": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        }
+      }
+    },
+    {
+      "index": 3,
+      "subject_id": "18b29781-dde7-4e74-b393-0efd845af520",
+      "finished": true,
+      "seconds": 102.09400000000096,
+      "cost_usd": 0.0,
+      "talnex": null,
+      "coverage": null,
+      "flags": [],
+      "claims": {
+        "DELETE /tasks/<id> answers 404 for an id that does not exist": {
+          "verdict": "could_not_test",
+          "confidence": "disagree",
+          "feature_score": null,
+          "reason": ""
+        },
+        "GET /tasks lists tasks, filters with ?done=true or false and sorts by priority, highest first": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "GET /tasks/<int:task_id> answers bad input without crashing": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "POST /tasks creates a task and refuses a missing title with 400": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "GET /health returns status ok": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "POST /tasks/<int:task_id>/complete answers bad input without crashing": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "PATCH /tasks/<id> renames a task and refuses an empty title with 400": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "The project builds and starts from its instructions": {
+          "verdict": "works",
+          "confidence": "high",
+          "feature_score": null,
+          "reason": ""
+        },
+        "POST /tasks refuses a priority that is not a whole number from 1 to 5 with 400": {
+          "verdict": "could_not_test",
+          "confidence": "disagree",
+          "feature_score": null,
+          "reason": ""
+        },
+        "POST /tasks/<id>/complete marks a task done and answers 404 for an unknown id": {
+          "verdict": "partly_works",
+          "confidence": "low",
+          "feature_score": null,
+          "reason": ""
+        },
+        "POST /tasks answers bad input without crashing": {
+          "verdict": "partly_works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "GET /tasks/<id> returns one task or 404": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "PATCH /tasks/<int:task_id> answers bad input without crashing": {
+          "verdict": "partly_works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "GET /stats returns the correct total, done and open counts": {
+          "verdict": "could_not_test",
+          "confidence": "disagree",
+          "feature_score": null,
+          "reason": ""
+        },
+        "The app answers ten requests at the same time without crashing": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        }
+      }
+    }
+  ],
+  "analysis": {
+    "app": "task_api",
+    "runs": 3,
+    "claims": [
+      {
+        "claim": "GET /health returns status ok",
+        "control": false,
+        "expected": "works",
+        "verdicts": [
+          "works",
+          "works",
+          "works"
+        ],
+        "majority": "works",
+        "agreeing_runs": 3,
+        "steady": true,
+        "majority_is_expected": true,
+        "wrong_runs": 0,
+        "feature_scores": [],
+        "score_spread": 0.0
+      },
+      {
+        "claim": "POST /tasks creates a task and refuses a missing title with 400",
+        "control": false,
+        "expected": "works",
+        "verdicts": [
+          "works",
+          "works",
+          "works"
+        ],
+        "majority": "works",
+        "agreeing_runs": 3,
+        "steady": true,
+        "majority_is_expected": true,
+        "wrong_runs": 0,
+        "feature_scores": [],
+        "score_spread": 0.0
+      },
+      {
+        "claim": "POST /tasks refuses a priority that is not a whole number from 1 to 5 with 400",
+        "control": false,
+        "expected": "broken",
+        "verdicts": [
+          "broken",
+          "broken",
+          "could_not_test"
+        ],
+        "majority": "broken",
+        "agreeing_runs": 2,
+        "steady": true,
+        "majority_is_expected": true,
+        "wrong_runs": 0,
+        "feature_scores": [],
+        "score_spread": 0.0
+      },
+      {
+        "claim": "GET /tasks lists tasks, filters with ?done=true or false and sorts by priority, highest first",
+        "control": false,
+        "expected": "works",
+        "verdicts": [
+          "works",
+          "works",
+          "works"
+        ],
+        "majority": "works",
+        "agreeing_runs": 3,
+        "steady": true,
+        "majority_is_expected": true,
+        "wrong_runs": 0,
+        "feature_scores": [],
+        "score_spread": 0.0
+      },
+      {
+        "claim": "GET /tasks/<id> returns one task or 404",
+        "control": false,
+        "expected": "works",
+        "verdicts": [
+          "works",
+          "works",
+          "works"
+        ],
+        "majority": "works",
+        "agreeing_runs": 3,
+        "steady": true,
+        "majority_is_expected": true,
+        "wrong_runs": 0,
+        "feature_scores": [],
+        "score_spread": 0.0
+      },
+      {
+        "claim": "PATCH /tasks/<id> renames a task and refuses an empty title with 400",
+        "control": false,
+        "expected": "works",
+        "verdicts": [
+          "works",
+          "works",
+          "works"
+        ],
+        "majority": "works",
+        "agreeing_runs": 3,
+        "steady": true,
+        "majority_is_expected": true,
+        "wrong_runs": 0,
+        "feature_scores": [],
+        "score_spread": 0.0
+      },
+      {
+        "claim": "POST /tasks/<id>/complete marks a task done and answers 404 for an unknown id",
+        "control": false,
+        "expected": "works",
+        "verdicts": [
+          "works",
+          "partly_works",
+          "partly_works"
+        ],
+        "majority": "partly_works",
+        "agreeing_runs": 2,
+        "steady": true,
+        "majority_is_expected": false,
+        "wrong_runs": 2,
+        "feature_scores": [],
+        "score_spread": 0.0
+      },
+      {
+        "claim": "DELETE /tasks/<id> answers 404 for an id that does not exist",
+        "control": false,
+        "expected": "broken",
+        "verdicts": [
+          "could_not_test",
+          "could_not_test",
+          "could_not_test"
+        ],
+        "majority": "could_not_test",
+        "agreeing_runs": 3,
+        "steady": true,
+        "majority_is_expected": false,
+        "wrong_runs": 0,
+        "feature_scores": [],
+        "score_spread": 0.0
+      },
+      {
+        "claim": "GET /stats returns the correct total, done and open counts",
+        "control": false,
+        "expected": "broken",
+        "verdicts": [
+          "partly_works",
+          "works",
+          "could_not_test"
+        ],
+        "majority": "partly_works",
+        "agreeing_runs": 1,
+        "steady": false,
+        "majority_is_expected": false,
+        "wrong_runs": 2,
+        "feature_scores": [],
+        "score_spread": 0.0
+      }
+    ],
+    "pairs": {
+      "correct": 18,
+      "wrong": 4,
+      "unconfirmed": 5,
+      "total": 27
+    },
+    "accuracy": 66.7,
+    "talnex_scores": [],
+    "talnex_spread": 0.0,
+    "flags_per_run": [
+      0,
+      0,
+      0
+    ],
+    "seconds_per_run": [
+      138,
+      246,
+      102
+    ],
+    "cost_per_run": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "checks": {
+      "every run finished": true,
+      "no wrong verdicts": false,
+      "every claim steady (same verdict in 2 of 3 runs)": false,
+      "majority verdict is the expected one for every claim": false,
+      "TalNex score spread within 10 points": true,
+      "no unexpected red flags": true
+    },
+    "passed": false
+  }
+}

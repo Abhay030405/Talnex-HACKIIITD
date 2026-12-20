@@ -17,7 +17,6 @@ import { getCandidateProgress } from "@/lib/progress";
 import { canUploadResume, isFinishedStatus } from "@/lib/progress-format";
 import { getCandidateReport } from "@/lib/report";
 import { SITE_NAMES, statusWords } from "@/lib/report-format";
-import { requireRole } from "@/lib/session";
 import { roleLabel, type CandidateProgress, type CandidateSummary } from "@/lib/types";
 
 import { uploadResumeAction } from "./actions";
@@ -39,7 +38,6 @@ export default async function CandidatePage({
 }) {
   const { candidateId } = await params;
   const { resume, tab } = await searchParams;
-  await requireRole("recruiter");
   const path = `/candidates/${encodeURIComponent(candidateId)}`;
 
   let candidate: CandidateSummary;

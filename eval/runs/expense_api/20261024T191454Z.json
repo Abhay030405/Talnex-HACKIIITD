@@ -1,0 +1,485 @@
+{
+  "when": "2026-10-24 19:14 UTC",
+  "runs": [
+    {
+      "index": 1,
+      "subject_id": "f59f0ed1-121f-4e64-87f0-e758858a950c",
+      "finished": true,
+      "seconds": 111.10899999999674,
+      "cost_usd": 0.0,
+      "talnex": null,
+      "coverage": null,
+      "flags": [],
+      "claims": {
+        "GET /health returns status ok": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "POST /expenses refuses an amount that is not a positive number with 400": {
+          "verdict": "could_not_test",
+          "confidence": "disagree",
+          "feature_score": null,
+          "reason": ""
+        },
+        "POST /expenses records an expense with an amount and a category and refuses a missing category": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "GET /expenses lists expenses newest first and supports ?category= and ?limit=": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "GET /expenses/:id returns one expense or 404": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "DELETE /expenses/:id removes an expense and answers 404 for an unknown id": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "PATCH /expenses/:id changes the note or the category of an expense": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "GET /expenses/summary returns the total spent and the correct total for each category": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "GET /expenses/export returns all expenses as CSV with a header row": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "The project builds and starts from its instructions": {
+          "verdict": "works",
+          "confidence": "high",
+          "feature_score": null,
+          "reason": ""
+        },
+        "POST /expenses answers bad input without crashing": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "PATCH /expenses/:id answers bad input without crashing": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "GET /expenses/:id answers bad input without crashing": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "The app answers ten requests at the same time without crashing": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        }
+      }
+    },
+    {
+      "index": 2,
+      "subject_id": "19a3769e-2bdb-455d-99d1-aaa88ace8193",
+      "finished": true,
+      "seconds": 123.09400000000096,
+      "cost_usd": 0.0,
+      "talnex": null,
+      "coverage": null,
+      "flags": [],
+      "claims": {
+        "GET /expenses/:id returns one expense or 404": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "The project builds and starts from its instructions": {
+          "verdict": "works",
+          "confidence": "high",
+          "feature_score": null,
+          "reason": ""
+        },
+        "GET /expenses/export returns all expenses as CSV with a header row": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "DELETE /expenses/:id removes an expense and answers 404 for an unknown id": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "GET /expenses/summary returns the total spent and the correct total for each category": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "The app answers ten requests at the same time without crashing": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "GET /expenses lists expenses newest first and supports ?category= and ?limit=": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "GET /expenses/:id answers bad input without crashing": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "GET /health returns status ok": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "PATCH /expenses/:id changes the note or the category of an expense": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "PATCH /expenses/:id answers bad input without crashing": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "POST /expenses refuses an amount that is not a positive number with 400": {
+          "verdict": "could_not_test",
+          "confidence": "disagree",
+          "feature_score": null,
+          "reason": ""
+        },
+        "POST /expenses records an expense with an amount and a category and refuses a missing category": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "POST /expenses answers bad input without crashing": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        }
+      }
+    },
+    {
+      "index": 3,
+      "subject_id": "39814673-d6b9-47b6-b635-48f54d462c34",
+      "finished": true,
+      "seconds": 96.07800000000134,
+      "cost_usd": 0.0,
+      "talnex": null,
+      "coverage": null,
+      "flags": [],
+      "claims": {
+        "GET /health returns status ok": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "POST /expenses refuses an amount that is not a positive number with 400": {
+          "verdict": "could_not_test",
+          "confidence": "disagree",
+          "feature_score": null,
+          "reason": ""
+        },
+        "POST /expenses records an expense with an amount and a category and refuses a missing category": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "GET /expenses lists expenses newest first and supports ?category= and ?limit=": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "GET /expenses/:id returns one expense or 404": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "DELETE /expenses/:id removes an expense and answers 404 for an unknown id": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "PATCH /expenses/:id changes the note or the category of an expense": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "GET /expenses/summary returns the total spent and the correct total for each category": {
+          "verdict": "could_not_test",
+          "confidence": "disagree",
+          "feature_score": null,
+          "reason": ""
+        },
+        "GET /expenses/export returns all expenses as CSV with a header row": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "The project builds and starts from its instructions": {
+          "verdict": "works",
+          "confidence": "high",
+          "feature_score": null,
+          "reason": ""
+        },
+        "POST /expenses answers bad input without crashing": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "PATCH /expenses/:id answers bad input without crashing": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "GET /expenses/:id answers bad input without crashing": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        },
+        "The app answers ten requests at the same time without crashing": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": null,
+          "reason": ""
+        }
+      }
+    }
+  ],
+  "analysis": {
+    "app": "expense_api",
+    "runs": 3,
+    "claims": [
+      {
+        "claim": "GET /health returns status ok",
+        "control": false,
+        "expected": "works",
+        "verdicts": [
+          "works",
+          "works",
+          "works"
+        ],
+        "majority": "works",
+        "agreeing_runs": 3,
+        "steady": true,
+        "majority_is_expected": true,
+        "wrong_runs": 0,
+        "feature_scores": [],
+        "score_spread": 0.0
+      },
+      {
+        "claim": "POST /expenses refuses an amount that is not a positive number with 400",
+        "control": false,
+        "expected": "broken",
+        "verdicts": [
+          "could_not_test",
+          "could_not_test",
+          "could_not_test"
+        ],
+        "majority": "could_not_test",
+        "agreeing_runs": 3,
+        "steady": true,
+        "majority_is_expected": false,
+        "wrong_runs": 0,
+        "feature_scores": [],
+        "score_spread": 0.0
+      },
+      {
+        "claim": "POST /expenses records an expense with an amount and a category and refuses a missing category",
+        "control": false,
+        "expected": "works",
+        "verdicts": [
+          "works",
+          "works",
+          "works"
+        ],
+        "majority": "works",
+        "agreeing_runs": 3,
+        "steady": true,
+        "majority_is_expected": true,
+        "wrong_runs": 0,
+        "feature_scores": [],
+        "score_spread": 0.0
+      },
+      {
+        "claim": "GET /expenses lists expenses newest first and supports ?category= and ?limit=",
+        "control": false,
+        "expected": "works",
+        "verdicts": [
+          "works",
+          "works",
+          "works"
+        ],
+        "majority": "works",
+        "agreeing_runs": 3,
+        "steady": true,
+        "majority_is_expected": true,
+        "wrong_runs": 0,
+        "feature_scores": [],
+        "score_spread": 0.0
+      },
+      {
+        "claim": "GET /expenses/:id returns one expense or 404",
+        "control": false,
+        "expected": "works",
+        "verdicts": [
+          "works",
+          "works",
+          "works"
+        ],
+        "majority": "works",
+        "agreeing_runs": 3,
+        "steady": true,
+        "majority_is_expected": true,
+        "wrong_runs": 0,
+        "feature_scores": [],
+        "score_spread": 0.0
+      },
+      {
+        "claim": "DELETE /expenses/:id removes an expense and answers 404 for an unknown id",
+        "control": false,
+        "expected": "works",
+        "verdicts": [
+          "works",
+          "works",
+          "works"
+        ],
+        "majority": "works",
+        "agreeing_runs": 3,
+        "steady": true,
+        "majority_is_expected": true,
+        "wrong_runs": 0,
+        "feature_scores": [],
+        "score_spread": 0.0
+      },
+      {
+        "claim": "PATCH /expenses/:id changes the note or the category of an expense",
+        "control": false,
+        "expected": "works",
+        "verdicts": [
+          "works",
+          "works",
+          "works"
+        ],
+        "majority": "works",
+        "agreeing_runs": 3,
+        "steady": true,
+        "majority_is_expected": true,
+        "wrong_runs": 0,
+        "feature_scores": [],
+        "score_spread": 0.0
+      },
+      {
+        "claim": "GET /expenses/summary returns the total spent and the correct total for each category",
+        "control": false,
+        "expected": "broken",
+        "verdicts": [
+          "works",
+          "works",
+          "could_not_test"
+        ],
+        "majority": "works",
+        "agreeing_runs": 2,
+        "steady": true,
+        "majority_is_expected": false,
+        "wrong_runs": 2,
+        "feature_scores": [],
+        "score_spread": 0.0
+      },
+      {
+        "claim": "GET /expenses/export returns all expenses as CSV with a header row",
+        "control": false,
+        "expected": "works",
+        "verdicts": [
+          "works",
+          "works",
+          "works"
+        ],
+        "majority": "works",
+        "agreeing_runs": 3,
+        "steady": true,
+        "majority_is_expected": true,
+        "wrong_runs": 0,
+        "feature_scores": [],
+        "score_spread": 0.0
+      }
+    ],
+    "pairs": {
+      "correct": 21,
+      "wrong": 2,
+      "unconfirmed": 4,
+      "total": 27
+    },
+    "accuracy": 77.8,
+    "talnex_scores": [],
+    "talnex_spread": 0.0,
+    "flags_per_run": [
+      0,
+      0,
+      0
+    ],
+    "seconds_per_run": [
+      111,
+      123,
+      96
+    ],
+    "cost_per_run": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "checks": {
+      "every run finished": true,
+      "no wrong verdicts": false,
+      "every claim steady (same verdict in 2 of 3 runs)": true,
+      "majority verdict is the expected one for every claim": false,
+      "TalNex score spread within 10 points": true,
+      "no unexpected red flags": true
+    },
+    "passed": false
+  }
+}

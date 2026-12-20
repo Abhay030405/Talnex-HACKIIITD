@@ -13,7 +13,6 @@ import { anyRunning, flagCountText, linksGiven, projectStatus, runAllText } from
 import { getEventOverview } from "@/lib/project-card";
 import { formatCoverage, formatScore } from "@/lib/report-format";
 import { weightedFromGroups } from "@/lib/role-score";
-import { requireRole } from "@/lib/session";
 import { eventState, modeLabel, roleLabel } from "@/lib/types";
 
 import { runEventAction } from "./actions";
@@ -29,7 +28,6 @@ export default async function EventPage({
 }) {
   const { eventId } = await params;
   const query = await searchParams;
-  await requireRole("organizer");
 
   const overview = await getEventOverview(eventId);
   if (!overview) notFound();

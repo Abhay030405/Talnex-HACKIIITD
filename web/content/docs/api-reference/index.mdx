@@ -18,28 +18,12 @@ The pages are generated from `backend/api/openapi.yaml`. A Go test fails if a ro
 default; change the server address at the top of any playground to use another stack. That address must also be listed
 in `TALNEX_DOCS_API_ORIGINS`, because requests go through the website (so the API needs no CORS change).
 </Step>
-<Step>
-**Get a token.** Every `/v1` route needs `Authorization: Bearer <token>`, a short-lived token signed with the API's
-`AUTH_SECRET` and naming an email and a role. For local testing, this site can make one for you:
-</Step>
 </Steps>
-
-<SessionToken />
-
-<TestToken />
-
-<Callout type="warn" title="Local testing only">
-  The helper is off unless the website runs with `TALNEX_DOCS_DEV_TOKENS=true`, and it only answers on this computer.
-  It reads `AUTH_SECRET` from the repository's `.env` on the server; the secret never reaches your browser, and tokens
-  are never logged. Whoever holds `AUTH_SECRET` can sign as any account, so never turn this on for a shared site.
-  Per-person API keys are future work.
-</Callout>
 
 ## What the routes have in common
 
-- **Results are private.** Someone else's event, project or candidate answers `404`, exactly like one that does not
-  exist.
-- **Roles.** Organizer routes refuse a recruiter token and the other way round, with `403`.
+- **No sign-in.** No route needs a token. TalNex is one shared website: everyone sees everyone's work, and every
+  request runs as one built-in shared account. Something that does not exist answers `404`.
 - **Errors** are JSON with one field, `error`, in plain words.
 - **Money.** Starting checks (`run`, `confirm`, `rerun`, a resume upload) spends money. The MCP server puts these
   behind `confirm: true`; the API itself does not, so the playground starts them for real.

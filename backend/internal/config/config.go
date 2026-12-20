@@ -28,7 +28,6 @@ type Storage struct {
 
 type API struct {
 	Port               int
-	AuthSecret         string
 	WebOrigin          string
 	EnableDevEndpoints bool
 	// SMSGatewayKey is optional: empty switches phone sign-up off.
@@ -168,7 +167,6 @@ func LoadAPI() (*Config, error) {
 	r.storage(c)
 	c.API = API{
 		Port:               r.integer("API_PORT", 8080),
-		AuthSecret:         r.required("AUTH_SECRET"),
 		WebOrigin:          r.required("WEB_ORIGIN"),
 		EnableDevEndpoints: r.boolean("ENABLE_DEV_ENDPOINTS"),
 		SMSGatewayKey:      strings.TrimSpace(os.Getenv("SMS_GATEWAY_KEY")),
@@ -180,9 +178,6 @@ func LoadAPI() (*Config, error) {
 	}
 	if c.API.SMSGatewayKey != "" && len(c.API.SMSGatewayKey) < 16 {
 		r.invalid = append(r.invalid, "SMS_GATEWAY_KEY must be at least 16 characters (or empty to switch phone sign-up off)")
-	}
-	if c.API.AuthSecret != "" && len(c.API.AuthSecret) < 16 {
-		r.invalid = append(r.invalid, "AUTH_SECRET must be at least 16 characters")
 	}
 	return c, r.err()
 }

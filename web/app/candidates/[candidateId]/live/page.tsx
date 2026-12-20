@@ -5,7 +5,6 @@ import { LiveView } from "@/components/live/LiveView";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ApiError, apiFetch } from "@/lib/api";
 import { getCandidateProgress } from "@/lib/progress";
-import { requireRole } from "@/lib/session";
 import type { CandidateSummary } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Watch live" };
@@ -13,7 +12,6 @@ export const metadata: Metadata = { title: "Watch live" };
 /** A candidate's check, live: the resume and one panel per project on it. */
 export default async function CandidateLivePage({ params }: { params: Promise<{ candidateId: string }> }) {
   const { candidateId } = await params;
-  await requireRole("recruiter");
 
   let candidate: CandidateSummary;
   try {

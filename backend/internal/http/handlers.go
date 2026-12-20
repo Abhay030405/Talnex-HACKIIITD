@@ -48,7 +48,7 @@ func (s *server) fail(w http.ResponseWriter, what string, err error) {
 func (s *server) identity(w http.ResponseWriter, r *http.Request) (auth.Identity, bool) {
 	id, ok := auth.From(r.Context())
 	if !ok {
-		writeError(w, http.StatusUnauthorized, "sign in required")
+		writeError(w, http.StatusInternalServerError, "no shared account on this request")
 	}
 	return id, ok
 }

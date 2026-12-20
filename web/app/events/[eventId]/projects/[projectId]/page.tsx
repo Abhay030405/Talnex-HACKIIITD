@@ -13,7 +13,6 @@ import { BADGE_CLASS } from "@/lib/format";
 import { projectStatus } from "@/lib/hackathon-format";
 import { apiFetch } from "@/lib/api";
 import { getEventOverview, getProject, getProjectCard } from "@/lib/project-card";
-import { requireRole } from "@/lib/session";
 import { tourPageUrl } from "@/lib/tour";
 
 import { askProjectAction, runProjectAction } from "../../actions";
@@ -35,7 +34,6 @@ export default async function ProjectPage({
 }) {
   const { eventId, projectId } = await params;
   const { run, tab } = await searchParams;
-  await requireRole("organizer");
 
   const project = await getProject(projectId);
   if (!project || project.event_id !== eventId) notFound();

@@ -102,8 +102,4 @@ func TestJobsPanelListsRetriesAndRunsChosenStages(t *testing.T) {
 	if code, _ := roleCall(t, srv.URL, "POST", "/v1/jobs/"+failed+"/retry", rec, "recruiter", nil); code != 409 {
 		t.Errorf("retry a queued job = %d, want 409", code)
 	}
-	stranger := "jobs-other-" + uuid.NewString()[:8] + "@example.com"
-	if code, _ := roleCall(t, srv.URL, "POST", "/v1/jobs/"+failed+"/retry", stranger, "recruiter", nil); code != 404 {
-		t.Errorf("stranger retry = %d, want 404", code)
-	}
 }

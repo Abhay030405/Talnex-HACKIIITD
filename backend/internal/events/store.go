@@ -2,8 +2,8 @@
 package events
 
 import (
-	"encoding/json"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -166,10 +166,9 @@ func (s *Store) Create(ctx context.Context, ownerID string, n NewEvent) (Event, 
 	return e, nil
 }
 
-// Get returns an event only if the user owns it.
-func (s *Store) Get(ctx context.Context, ownerID, id string) (Event, error) {
-	e, err := scan(s.pool.QueryRow(ctx,
-		`SELECT `+columns+` FROM events WHERE id = $2::uuid AND owner_id = $1::uuid`, ownerID, id))
+// Get returns an event. There is no sign-in, so every caller sees every event.
+func (s *Store) Get(ctx context.Context, _, id string) (Event, error) {
+	e, err := scan(s.pool.QueryRow(ctx, `SELECT `+columns+` FROM events WHERE id = $1::uuid`, id))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Event{}, ErrNotFound
 	}
@@ -201,9 +200,9 @@ func (s *Store) criteria(ctx context.Context, eventID string) ([]Criterion, erro
 	return out, rows.Err()
 }
 
-func (s *Store) List(ctx context.Context, ownerID string) ([]Event, error) {
-	rows, err := s.pool.Query(ctx,
-		`SELECT `+columns+` FROM events WHERE owner_id = $1::uuid ORDER BY created_at DESC`, ownerID)
+// List is every event, newest first.
+func (s *Store) List(ctx context.Context, _ string) ([]Event, error) {
+	rows, err := s.pool.Query(ctx, `SELECT `+columns+` FROM events ORDER BY created_at DESC`)
 	if err != nil {
 		return nil, fmt.Errorf("list events: %w", err)
 	}

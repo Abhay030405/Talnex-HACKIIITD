@@ -3,6 +3,8 @@ package http_test
 import (
 	"encoding/json"
 	"testing"
+
+	"github.com/google/uuid"
 )
 
 func fixedEventBody() map[string]any {
@@ -82,7 +84,8 @@ func TestCriteriaRules(t *testing.T) {
 	}
 }
 
-func TestProjectsBelongToTheEventOwner(t *testing.T) {
+// There is no sign-in: anyone may open and run any event's projects.
+func TestAnyoneCanUseAnEventsProjects(t *testing.T) {
 	srv := setup(t)
 	eventID := makeEvent(t, srv.URL, "own-a@example.com", eventBody())
 	projectID := makeProject(t, srv.URL, "own-a@example.com", eventID, "teamone")
@@ -93,13 +96,12 @@ func TestProjectsBelongToTheEventOwner(t *testing.T) {
 		{"POST", "/v1/projects/" + projectID + "/run"},
 		{"POST", "/v1/events/" + eventID + "/run"},
 	} {
-		if resp, _ := call(t, c.method, srv.URL+c.path, "own-b@example.com", nil); resp.StatusCode != 404 {
-			t.Errorf("stranger %s %s got %d, want 404", c.method, c.path, resp.StatusCode)
+		if resp, _ := call(t, c.method, srv.URL+c.path, "", nil); resp.StatusCode >= 400 {
+			t.Errorf("%s %s got %d, want it to work for anyone", c.method, c.path, resp.StatusCode)
 		}
 	}
-	if resp, _ := call(t, "POST", srv.URL+"/v1/events/"+eventID+"/projects", "own-b@example.com",
-		map[string]any{"team_name": "x", "live_url": "https://example.com"}); resp.StatusCode != 404 {
-		t.Errorf("stranger adding a project got %d, want 404", resp.StatusCode)
+	if resp, _ := call(t, "GET", srv.URL+"/v1/projects/"+uuid.NewString(), "", nil); resp.StatusCode != 404 {
+		t.Errorf("a project that does not exist got %d, want 404", resp.StatusCode)
 	}
 
 	_, out := call(t, "GET", srv.URL+"/v1/events/"+eventID+"/projects", "own-a@example.com", nil)

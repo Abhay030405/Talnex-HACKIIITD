@@ -21,8 +21,8 @@ describe("next config", () => {
 });
 
 describe("package", () => {
-  it("pins the framework and the beta sign-in library exactly", () => {
-    for (const name of ["next", "next-auth", "react", "react-dom"] as const) {
+  it("pins the framework exactly", () => {
+    for (const name of ["next", "react", "react-dom"] as const) {
       expect(pkg.dependencies[name]).toMatch(/^\d/);
     }
   });

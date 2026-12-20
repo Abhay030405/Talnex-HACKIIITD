@@ -11,7 +11,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Abhay030405/Talnex-HACKIIITD/backend/internal/auth"
 	"github.com/Abhay030405/Talnex-HACKIIITD/backend/internal/db/dbtest"
 	apihttp "github.com/Abhay030405/Talnex-HACKIIITD/backend/internal/http"
 	"github.com/Abhay030405/Talnex-HACKIIITD/backend/internal/live"
@@ -22,7 +21,7 @@ func setupLive(t *testing.T) (*httptest.Server, *live.Hub) {
 	pool := dbtest.Pool(t)
 	hub := live.NewHub(pool, nil)
 	h := apihttp.NewHandler(apihttp.Options{
-		Pool: pool, AuthSecret: secret, WebOrigin: "http://localhost:3000", EnableDevEndpoints: true,
+		Pool: pool, WebOrigin: "http://localhost:3000", EnableDevEndpoints: true,
 		Log: slog.New(slog.NewTextHandler(io.Discard, nil)), Live: hub,
 	})
 	srv := httptest.NewServer(h)
@@ -36,10 +35,6 @@ func openStream(t *testing.T, url, email string) (<-chan string, int) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	t.Cleanup(cancel)
 	req, _ := nethttp.NewRequestWithContext(ctx, "GET", url, nil)
-	if email != "" {
-		tok, _ := auth.Sign(secret, email, "", time.Minute)
-		req.Header.Set("Authorization", "Bearer "+tok)
-	}
 	resp, err := nethttp.DefaultClient.Do(req)
 	if err != nil {
 		t.Fatal(err)
@@ -105,12 +100,9 @@ func TestTheOwnerSeesSavedThenLiveEventsAndNeverAStorageKey(t *testing.T) {
 	}
 }
 
-func TestAStrangerCannotWatch(t *testing.T) {
+func TestAnUnknownLiveKindIsNotFound(t *testing.T) {
 	srv, _ := setupLive(t)
 	event := makeEvent(t, srv.URL, "live-b@example.com", eventBody())
-	if _, status := openStream(t, srv.URL+"/v1/live/event/"+event, "someone-else@example.com"); status != 404 {
-		t.Fatalf("a stranger got %d, want 404", status)
-	}
 	if _, status := openStream(t, srv.URL+"/v1/live/planet/"+event, "live-b@example.com"); status != 404 {
 		t.Fatalf("an unknown kind got %d, want 404", status)
 	}

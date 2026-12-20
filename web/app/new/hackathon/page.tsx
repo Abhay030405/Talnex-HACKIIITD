@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { FormAside } from "@/components/forms/FormAside";
 import { HackathonForm } from "@/components/forms/HackathonForm";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { requireRole } from "@/lib/session";
 
 export const metadata: Metadata = { title: "New hackathon check" };
 
@@ -22,7 +21,6 @@ const NOTES = [
 ];
 
 export default async function NewHackathonPage() {
-  await requireRole("organizer");
 
   return (
     <div className="stack">

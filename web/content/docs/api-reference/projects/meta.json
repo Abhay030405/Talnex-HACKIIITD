@@ -8,6 +8,7 @@
     "runProject",
     "listProjectJobs",
     "runProjectStages",
-    "retryJob"
+    "retryJob",
+    "getJobLog"
   ]
 }

@@ -9,14 +9,12 @@ import { StatTile } from "@/components/ui/StatTile";
 import { ApiError, apiFetch } from "@/lib/api";
 import { BADGE_CLASS, candidateStatus, countByStage, formatDate } from "@/lib/format";
 import { isFinishedStatus } from "@/lib/progress-format";
-import { requireRole } from "@/lib/session";
 import { ROLE_CHECKS, roleLabel, type JobRole } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Role" };
 
 /** One job opening: what it asks for, and every candidate uploaded to it as their checks come in. No ranking. */
 export default async function RolePage({ params }: { params: Promise<{ roleId: string }> }) {
-  await requireRole("recruiter");
   const { roleId } = await params;
   let role: JobRole;
   try {

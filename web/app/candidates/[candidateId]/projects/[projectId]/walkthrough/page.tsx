@@ -5,7 +5,6 @@ import { TourWorkspace } from "@/components/tour/TourWorkspace";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ApiError, apiFetch } from "@/lib/api";
 import { getCandidateReport } from "@/lib/report";
-import { requireRole } from "@/lib/session";
 import { isTourId, tourPath, type Tour } from "@/lib/tour";
 
 export const metadata: Metadata = { title: "Walk-through" };
@@ -20,7 +19,6 @@ export default async function CandidateProjectWalkthroughPage({
 }) {
   const { candidateId, projectId } = await params;
   const { tour: tourId } = await searchParams;
-  await requireRole("recruiter");
   const report = await getCandidateReport(candidateId);
   const project = report?.projects.find((p) => p.id === projectId);
   if (!project) notFound();

@@ -96,31 +96,29 @@ describe("the live view state", () => {
 });
 
 describe("the stream proxy", () => {
-  const caller = { email: "org@talnex.test", name: "Org", role: "organizer" };
   const deps = (respond: (url: string, init?: RequestInit) => Promise<Response>) => ({
     baseUrl: "http://api.test",
-    secret: "a-test-secret-of-enough-length",
     fetch: respond as unknown as typeof fetch,
   });
 
-  it("opens the API stream with a signed token and passes it straight through", async () => {
-    let seen: { url: string; auth: string } | null = null;
-    const res = await proxyLive("project", A, caller, new AbortController().signal, deps(async (url, init) => {
-      seen = { url, auth: String((init?.headers as Record<string, string>).Authorization) };
+  it("opens the API stream without a token and passes it straight through", async () => {
+    let seen: { url: string; auth: string | undefined } | null = null;
+    const res = await proxyLive("project", A, new AbortController().signal, deps(async (url, init) => {
+      seen = { url, auth: (init?.headers as Record<string, string>).Authorization };
       return new Response("event: replay.start\ndata: {}\n\n", { status: 200 });
     }));
     expect(seen).toMatchObject({ url: `http://api.test/v1/live/project/${A}` });
-    expect(seen!.auth).toMatch(/^Bearer ey/);
+    expect(seen!.auth).toBeUndefined();
     expect(res.headers.get("Content-Type")).toBe(STREAM_HEADERS["Content-Type"]);
     expect(await res.text()).toContain("replay.start");
   });
 
   it("turns refusals into plain words and never leaks the API's body", async () => {
     const refuse = (status: number) => deps(async () => new Response("internal details", { status }));
-    expect((await proxyLive("event", A, caller, new AbortController().signal, refuse(404))).status).toBe(404);
-    const off = await proxyLive("event", A, caller, new AbortController().signal, refuse(503));
+    expect((await proxyLive("event", A, new AbortController().signal, refuse(404))).status).toBe(404);
+    const off = await proxyLive("event", A, new AbortController().signal, refuse(503));
     expect(await off.json()).toEqual({ error: "The live view is off on this server." });
-    const down = await proxyLive("event", A, caller, new AbortController().signal, deps(async () => {
+    const down = await proxyLive("event", A, new AbortController().signal, deps(async () => {
       throw new Error("ECONNREFUSED");
     }));
     expect(down.status).toBe(503);

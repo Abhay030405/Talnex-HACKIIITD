@@ -14,7 +14,6 @@ import { SystemOverview } from '@/components/docs/diagrams/system-overview';
 import { NeverBlameLadder } from '@/components/docs/diagrams/never-blame';
 import { OrchestrationFlow } from '@/components/docs/diagrams/orchestration-flow';
 import { RequestFlow } from '@/components/docs/diagrams/request-flow';
-import { SessionToken, TestToken } from '@/components/docs/test-token';
 
 export function getMDXComponents(components?: MDXComponents) {
   return {
@@ -34,8 +33,6 @@ export function getMDXComponents(components?: MDXComponents) {
     AskFlow,
     LeetcodeFlow,
     OrchestrationFlow,
-    TestToken,
-    SessionToken,
     ...components,
   } satisfies MDXComponents;
 }

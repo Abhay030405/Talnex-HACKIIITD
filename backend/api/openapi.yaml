@@ -7,9 +7,9 @@ info:
     TalNex opens a project's live link, uses it like a real person, and gives proof of what actually works.
     This is the Go API the website calls (`backend/internal/http/server.go`).
 
-    **Sign-in.** Every `/v1` route except the SMS gateway and the dev live view needs `Authorization: Bearer` with a
-    short-lived token (see the `bearerAuth` scheme). Results are private to their owner: someone else's event,
-    project or candidate answers 404, exactly like one that does not exist, so nothing leaks.
+    **No sign-in.** TalNex is one shared website: no route needs a token, and everyone sees everyone's work. Every
+    request runs as one built-in shared account, which owns everything made through the API. Something that does not
+    exist answers 404.
 
     **Errors** are JSON with one field, `error`, in plain words.
 
@@ -23,11 +23,9 @@ servers:
     variables:
       origin:
         default: http://localhost:8080
-security:
-  - bearerAuth: []
 tags:
   - name: Account
-    description: Who the token signs in as.
+    description: The one shared account every request runs as.
   - name: Events
     description: Organizer only. Hackathon events and starting their checks.
   - name: Projects
@@ -92,82 +90,13 @@ paths:
       tags: [Account]
       summary: Who am I
       description: |
-        The account the token signs in as. The first call with a new email creates the account, with the token's role.
-        Use it to check a token works.
+        The one shared account every request runs as. There is no sign-in, so no token is needed.
       responses:
         '200':
-          description: The signed-in account.
+          description: The shared account.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Me' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/RoleTaken' }
-
-  /v1/auth/register:
-    post:
-      operationId: registerPassword
-      tags: [Account]
-      summary: Set a password (create an email and password account)
-      description: |
-        Called by the website's sign-up form. The token names the email and the role (the sign-in door); the account is
-        made with that role if it is new. An email that already has a password is refused: sign in instead. The password
-        is stored only as a bcrypt hash and is never returned. Too many refused tries from one address are slowed down.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [password]
-              properties:
-                password: { type: string, minLength: 8, maxLength: 128 }
-      responses:
-        '201':
-          description: The account now has a password.
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  email: { type: string }
-                  role: { type: string, enum: [organizer, recruiter] }
-        '400': { description: 'No role in the token, or the password is not 8 to 128 characters.' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/RoleTaken' }
-        '409': { description: 'This email already has an account; sign in instead.' }
-        '429': { description: 'Too many tries; wait a few minutes.' }
-
-  /v1/auth/password-login:
-    post:
-      operationId: passwordLogin
-      tags: [Account]
-      summary: Check an email and password
-      description: |
-        Called by the website's sign-in form. The token names the email (no role needed). A wrong password and an unknown
-        email get the same answer, and an unknown email never creates an account. Five failures within 15 minutes for one
-        email, or from one address, are refused for a while (429).
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [password]
-              properties:
-                password: { type: string }
-      responses:
-        '200':
-          description: The password is right.
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  email: { type: string }
-                  name: { type: string }
-                  role: { type: string, enum: [organizer, recruiter, ''] }
-        '401': { description: 'Email or password is wrong, or no valid token.' }
-        '429': { description: 'Too many failed tries; wait a few minutes.' }
 
   /v1/events:
     post:
@@ -189,8 +118,6 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Event' }
         '400': { $ref: '#/components/responses/BadInput' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
     get:
       operationId: listEvents
       tags: [Events]
@@ -204,8 +131,6 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/Event' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
 
   /v1/events/{id}:
     get:
@@ -219,8 +144,6 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Event' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /v1/events/{id}/run:
@@ -238,8 +161,6 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/EventRunStarted' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /v1/events/{id}/criteria:
@@ -279,8 +200,6 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
               example: { error: only a fixed_problem event has criteria }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /v1/events/{id}/projects:
@@ -302,8 +221,6 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Project' }
         '400': { $ref: '#/components/responses/BadInput' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
     get:
       operationId: listProjects
@@ -318,8 +235,6 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/Project' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /v1/projects/{id}:
@@ -334,8 +249,6 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Project' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /v1/projects/{id}/run:
@@ -351,8 +264,6 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ProjectRunStarted' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
           description: This team is still being checked.
@@ -374,8 +285,6 @@ paths:
       responses:
         '202': { $ref: '#/components/responses/AskQueued' }
         '400': { $ref: '#/components/responses/AskBad' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /v1/projects/{id}/asks:
@@ -387,8 +296,6 @@ paths:
       parameters: [{ $ref: '#/components/parameters/ProjectId' }]
       responses:
         '200': { $ref: '#/components/responses/AskList' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /v1/projects/{id}/custom-test:
@@ -406,8 +313,6 @@ paths:
       responses:
         '202': { $ref: '#/components/responses/AskQueued' }
         '400': { $ref: '#/components/responses/CustomTestBad' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /v1/projects/{id}/custom-tests:
@@ -419,8 +324,6 @@ paths:
       parameters: [{ $ref: '#/components/parameters/ProjectId' }]
       responses:
         '200': { $ref: '#/components/responses/CustomTestList' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /v1/projects/{id}/proof:
@@ -439,8 +342,6 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ProofCard' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404':
           description: Not found, not yours, or the card is not ready yet (`the proof card is not ready yet`).
           content:
@@ -463,8 +364,6 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/EventOverview' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /v1/events/{id}/compare:
@@ -483,8 +382,6 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/EventCompare' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /v1/roles:
@@ -507,8 +404,6 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Role' }
         '400': { $ref: '#/components/responses/BadInput' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
     get:
       operationId: listRoles
       tags: [Candidates]
@@ -521,8 +416,6 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/Role' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
 
   /v1/roles/{id}:
     get:
@@ -537,14 +430,12 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Role' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
     put:
       operationId: updateRole
       tags: [Candidates]
       summary: Change a hiring role
-      description: Replaces the role's details, criteria, checks and `auto_confirm` with the body. The owner only.
+      description: Replaces the role's details, criteria, checks and `auto_confirm` with the body.
       parameters:
         - { name: id, in: path, required: true, description: The role id., schema: { type: string, format: uuid } }
       requestBody:
@@ -559,8 +450,6 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Role' }
         '400': { $ref: '#/components/responses/BadInput' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /v1/candidates:
@@ -583,8 +472,6 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Candidate' }
         '400': { $ref: '#/components/responses/BadInput' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
     get:
       operationId: listCandidates
       tags: [Candidates]
@@ -597,8 +484,6 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/Candidate' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
 
   /v1/candidates/{id}:
     get:
@@ -612,8 +497,6 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Candidate' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
     delete:
       operationId: deleteCandidate
@@ -626,8 +509,6 @@ paths:
       responses:
         '204':
           description: Deleted.
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
           description: A check is still running.
@@ -669,8 +550,6 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
               example: { error: the resume must be a PDF file }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
           description: This resume is still being read.
@@ -704,8 +583,6 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Found' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /v1/candidates/{id}/confirm:
@@ -729,8 +606,6 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ConfirmStarted' }
         '400': { $ref: '#/components/responses/BadInput' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
           description: The candidate is not waiting for confirmation (still reading, or already started).
@@ -751,8 +626,6 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Progress' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /v1/candidates/{id}/report:
@@ -770,8 +643,6 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Report' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404':
           description: Not found, not yours, or the report is not ready yet.
           content:
@@ -798,8 +669,6 @@ paths:
                 properties:
                   candidate_id: { type: string, format: uuid }
                   run: { type: integer }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
           description: The coding checks are still running.
@@ -821,8 +690,6 @@ paths:
       responses:
         '202': { $ref: '#/components/responses/AskQueued' }
         '400': { $ref: '#/components/responses/AskBad' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /v1/candidates/{id}/asks:
@@ -834,8 +701,6 @@ paths:
       parameters: [{ $ref: '#/components/parameters/CandidateId' }]
       responses:
         '200': { $ref: '#/components/responses/AskList' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /v1/candidate-projects/{id}/rerun:
@@ -856,8 +721,6 @@ paths:
                 properties:
                   candidate_project_id: { type: string, format: uuid }
                   run: { type: integer }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
           description: This project is still being checked.
@@ -875,8 +738,6 @@ paths:
       parameters: [{ $ref: '#/components/parameters/CandidateId' }]
       responses:
         '200': { description: The jobs., content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Job' } } } } }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /v1/projects/{id}/jobs:
@@ -887,8 +748,6 @@ paths:
       parameters: [{ $ref: '#/components/parameters/ProjectId' }]
       responses:
         '200': { description: The jobs., content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Job' } } } } }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /v1/candidate-projects/{id}/run-stages:
@@ -904,8 +763,6 @@ paths:
       responses:
         '202': { description: Started., content: { application/json: { schema: { type: object, properties: { run: { type: integer }, queued: { type: array, items: { type: string } } } } } } }
         '400': { description: A stage that is not part of the pipeline., content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { description: Still being checked., content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
 
@@ -920,8 +777,6 @@ paths:
       responses:
         '202': { description: Started., content: { application/json: { schema: { type: object, properties: { run: { type: integer }, queued: { type: array, items: { type: string } } } } } } }
         '400': { description: A stage that is not part of the pipeline., content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { description: Still being checked., content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
 
@@ -936,8 +791,6 @@ paths:
       responses:
         '202': { description: Started., content: { application/json: { schema: { type: object, properties: { run: { type: integer }, queued: { type: array, items: { type: string } } } } } } }
         '400': { description: A stage that is not part of the pipeline., content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { description: Still being checked., content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
 
@@ -946,12 +799,11 @@ paths:
       operationId: retryJob
       tags: [Projects]
       summary: Retry one failed job
-      description: Puts a failed job back in the queue in its own run. Only the owner of what the job is about may.
+      description: Puts a failed job back in the queue in its own run.
       parameters:
         - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
         '202': { description: Queued again., content: { application/json: { schema: { type: object, properties: { job_id: { type: string, format: uuid } } } } } }
-        '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
           description: The job is not failed.
@@ -965,12 +817,11 @@ paths:
       operationId: getJobLog
       tags: [Projects]
       summary: Read one job's log
-      description: The live events one job sent while it ran (what the stage did, step by step), oldest first, at most 500. Only the owner of what the job is about may.
+      description: The live events one job sent while it ran (what the stage did, step by step), oldest first, at most 500.
       parameters:
         - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
         '200': { description: The job's events., content: { application/json: { schema: { type: object, properties: { events: { type: array, items: { type: object } } } } } } }
-        '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /v1/candidate-projects/{id}/custom-test:
@@ -986,8 +837,6 @@ paths:
       responses:
         '202': { $ref: '#/components/responses/AskQueued' }
         '400': { $ref: '#/components/responses/CustomTestBad' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /v1/candidate-projects/{id}/custom-tests:
@@ -999,8 +848,6 @@ paths:
       parameters: [{ $ref: '#/components/parameters/CandidateProjectId' }]
       responses:
         '200': { $ref: '#/components/responses/CustomTestList' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /v1/projects/{id}/walkthroughs:
@@ -1016,8 +863,6 @@ paths:
       responses:
         '202': { $ref: '#/components/responses/WalkthroughQueued' }
         '400': { $ref: '#/components/responses/QuestionBad' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
         '429': { $ref: '#/components/responses/TooManyQuestions' }
     get:
@@ -1034,8 +879,6 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/Walkthrough' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /v1/candidate-projects/{id}/walkthroughs:
@@ -1051,8 +894,6 @@ paths:
       responses:
         '202': { $ref: '#/components/responses/WalkthroughQueued' }
         '400': { $ref: '#/components/responses/QuestionBad' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
         '429': { $ref: '#/components/responses/TooManyQuestions' }
     get:
@@ -1069,8 +910,6 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/Walkthrough' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/WrongRole' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /v1/walkthroughs/{id}:
@@ -1088,9 +927,8 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Walkthrough' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
         '404':
-          description: Not found, or asked by someone else.
+          description: Not found.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -1102,7 +940,7 @@ paths:
       tags: [Live]
       summary: Watch a check live
       description: |
-        A Server-Sent Events stream of what TalNex is doing on one subject. The owner only. For an `event` it streams
+        A Server-Sent Events stream of what TalNex is doing on one subject. For an `event` it streams
         every team of the event; for a `candidate`, every project on the resume.
 
         **Order.** First `event: replay.start`, then up to 400 saved events (oldest first), then
@@ -1161,7 +999,6 @@ paths:
                 data: {}
 
                 : ping
-        '401': { $ref: '#/components/responses/Unauthorized' }
         '404':
           description: Not yours, not found, or an unknown kind.
           content:
@@ -1231,7 +1068,6 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SelfTestStarted' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/DevOff' }
 
   /v1/dev/selftest/{target}:
@@ -1250,7 +1086,6 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/SelfTestJob' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/DevOff' }
 
   /v1/dev/live:
@@ -1312,21 +1147,6 @@ paths:
 
 components:
   securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-      description: |
-        A JWT signed with HS256 and the API's `AUTH_SECRET`, exactly as the website signs it (`web/lib/token.ts`).
-        Header `alg: HS256, typ: JWT`. Claims:
-
-        - `email` (required): the account, trimmed and lower case. A new email creates the account.
-        - `name`: the person's name, or empty.
-        - `role`: `organizer` or `recruiter`. Organizer routes refuse a recruiter and the other way round (403).
-        - `iat`: when it was signed. `exp` (required): when it stops working; the website uses 120 seconds.
-
-        Signing with the shared secret is for the website, the MCP server and local testing. For the playground, the
-        docs site can mint a test token when run with `TALNEX_DOCS_DEV_TOKENS=true`.
     gatewayKey:
       type: apiKey
       in: header
@@ -1461,24 +1281,6 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
           example: { error: "starts_at and ends_at are required, and ends_at must be after starts_at" }
-    Unauthorized:
-      description: No token, an expired token, or one not signed with this API's `AUTH_SECRET`.
-      content:
-        application/json:
-          schema: { $ref: '#/components/schemas/Error' }
-          example: { error: sign in required }
-    WrongRole:
-      description: The route is for the other kind of account (organizer or recruiter).
-      content:
-        application/json:
-          schema: { $ref: '#/components/schemas/Error' }
-          example: { error: this page is for organizer accounts }
-    RoleTaken:
-      description: The token's role differs from the role this email already has.
-      content:
-        application/json:
-          schema: { $ref: '#/components/schemas/Error' }
-          example: { error: this email already has a recruiter account }
     NotFound:
       description: It does not exist, or it belongs to another account. The two look the same on purpose.
       content:

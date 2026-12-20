@@ -6,30 +6,23 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// Every function below answers "is this thing owned by this user?". A thing that does not exist
-// and a thing owned by someone else both answer false, so the API can reply "not found" to both
-// and never reveal that something exists.
+// Every function below answers "does this thing exist?". TalNex has no sign-in, so every caller may see
+// everything; the user id is kept in the signatures only so the callers stay the same.
 
-func OwnsEvent(ctx context.Context, pool *pgxpool.Pool, userID, eventID string) (bool, error) {
-	return exists(ctx, pool,
-		`SELECT EXISTS (SELECT 1 FROM events WHERE id = $2::uuid AND owner_id = $1::uuid)`, userID, eventID)
+func OwnsEvent(ctx context.Context, pool *pgxpool.Pool, _, eventID string) (bool, error) {
+	return exists(ctx, pool, `SELECT EXISTS (SELECT 1 FROM events WHERE id = $1::uuid)`, eventID)
 }
 
-func OwnsProject(ctx context.Context, pool *pgxpool.Pool, userID, projectID string) (bool, error) {
-	return exists(ctx, pool, `
-		SELECT EXISTS (SELECT 1 FROM projects p JOIN events e ON e.id = p.event_id
-		                WHERE p.id = $2::uuid AND e.owner_id = $1::uuid)`, userID, projectID)
+func OwnsProject(ctx context.Context, pool *pgxpool.Pool, _, projectID string) (bool, error) {
+	return exists(ctx, pool, `SELECT EXISTS (SELECT 1 FROM projects WHERE id = $1::uuid)`, projectID)
 }
 
-func OwnsCandidate(ctx context.Context, pool *pgxpool.Pool, userID, candidateID string) (bool, error) {
-	return exists(ctx, pool,
-		`SELECT EXISTS (SELECT 1 FROM candidates WHERE id = $2::uuid AND owner_id = $1::uuid)`, userID, candidateID)
+func OwnsCandidate(ctx context.Context, pool *pgxpool.Pool, _, candidateID string) (bool, error) {
+	return exists(ctx, pool, `SELECT EXISTS (SELECT 1 FROM candidates WHERE id = $1::uuid)`, candidateID)
 }
 
-func OwnsCandidateProject(ctx context.Context, pool *pgxpool.Pool, userID, candidateProjectID string) (bool, error) {
-	return exists(ctx, pool, `
-		SELECT EXISTS (SELECT 1 FROM candidate_projects cp JOIN candidates c ON c.id = cp.candidate_id
-		                WHERE cp.id = $2::uuid AND c.owner_id = $1::uuid)`, userID, candidateProjectID)
+func OwnsCandidateProject(ctx context.Context, pool *pgxpool.Pool, _, candidateProjectID string) (bool, error) {
+	return exists(ctx, pool, `SELECT EXISTS (SELECT 1 FROM candidate_projects WHERE id = $1::uuid)`, candidateProjectID)
 }
 
 func exists(ctx context.Context, pool *pgxpool.Pool, query string, args ...any) (bool, error) {

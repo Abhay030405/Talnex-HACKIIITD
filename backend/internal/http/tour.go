@@ -193,14 +193,14 @@ func (s *server) enqueueTour(ctx context.Context, tx pgx.Tx, sub walkSubject, me
 	return nil
 }
 
-// ownedTour finds a chat the person owns and the project it is about.
-func (s *server) ownedTour(ctx context.Context, userID, tourID string) (walkSubject, bool, error) {
+// ownedTour finds a chat and the project it is about. There is no sign-in, so every caller may open every chat.
+func (s *server) ownedTour(ctx context.Context, _, tourID string) (walkSubject, bool, error) {
 	if _, err := uuid.Parse(tourID); err != nil {
 		return walkSubject{}, false, nil
 	}
 	var project, candidate *string
 	err := s.opts.Pool.QueryRow(ctx, `SELECT project_id::text, candidate_project_id::text FROM tour_sessions
-	                                   WHERE id = $1::uuid AND owner_id = $2::uuid`, tourID, userID).Scan(&project, &candidate)
+	                                   WHERE id = $1::uuid`, tourID).Scan(&project, &candidate)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return walkSubject{}, false, nil
 	}

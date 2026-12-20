@@ -237,7 +237,7 @@ flowchart TB
 
 | Part | Choice | Job |
 |---|---|---|
-| Website | Next.js 16, React 19, Auth.js (email + password, Google), Fumadocs, React Flow, Remotion | Forms, proof cards, live view, reports, docs |
+| Website | Next.js 16, React 19, Fumadocs, React Flow, Remotion (no sign-in: one shared website) | Forms, proof cards, live view, reports, docs |
 | Backend | Go 1.27 | Public API, owner checks, job orchestration, GitHub and Codeforces APIs, migrations |
 | AI workers | Python 3.10, Playwright, pdfplumber | Claims, test plans, live tests, proof checks, copy checks, scoring |
 | Database | PostgreSQL 16 | All results, plus the job queue |
@@ -256,7 +256,7 @@ flowchart TB
 |---|---|
 | Never pay, delete or message real users | A safety preamble goes in front of every agent task; free text we type is labelled "TalNex test" |
 | Page text is data, not orders | Page text, README text and code are wrapped as untrusted data in every prompt; hidden text aimed at an AI checker is flagged |
-| Run limits | 3 tries per claim, 30 agent runs per project, counted in the database so a restart cannot reset them |
+| Run limits | 3 tries per claim, 30 agent runs per project, per check; counted in the database so a restart or job retry cannot reset them, while "Check again" starts fresh |
 | Never blame by mistake | The four-step never-blame ladder before "broken"; "could not test" is left out of the score |
 | Human confirm before paid runs | The recruiter confirms the projects found before checks start; MCP tools that spend money need `confirm: true` |
 | Results private to the owner | The Go API checks the owner on every request; files are shared only as short-lived view links |
@@ -354,7 +354,7 @@ How we keep it low:
    | `GITHUB_TOKEN` | A GitHub token for the GitHub API |
 
    Optional: `AGENTMAIL_API_KEY`, `AGENTMAIL_INBOX` and `EMAIL_LOGIN_SECRET` (email sign-ups on tested sites);
-   `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (Google sign-in); `TEAM_PHONE_NUMBER`, `SMS_GATEWAY_URL` and
+   `TEAM_PHONE_NUMBER`, `SMS_GATEWAY_URL` and
    `SMS_GATEWAY_KEY` (phone OTP); `BROWSERLESS_CDP_URL` and `BROWSERLESS_TOKEN` (browser fallback);
    `LINKEDIN_EMAIL` and `LINKEDIN_PASSWORD` (LinkedIn check). Every setting has a one-line comment in `.env.example`.
    Never commit `.env`.
@@ -366,8 +366,8 @@ How we keep it low:
    docker compose run --rm migrate     # applies database migrations (also runs on start)
    ```
 
-3. **Open http://localhost:3000.** With `ENABLE_DEV_LOGIN=true` (the default) you can sign in with just an email
-   locally, or create an email and password account.
+3. **Open http://localhost:3000.** There is no sign-in: press **Check Project**, pick the recruiter or the hackathon
+   side, and start. TalNex is one shared website, so everyone sees everyone's work.
 
 ### Try the demo resume
 
@@ -380,7 +380,7 @@ How we keep it low:
 | NoteBox | https://talnex-partly-works.vercel.app |
 | CaptionIt | https://talnex-fake-claim.vercel.app |
 
-1. Sign in as a **recruiter** and start a new candidate check.
+1. Open the **recruiter** side and start a new candidate check.
 2. Upload `testdata/resumes/demo_resume.pdf`.
 3. Confirm the projects and coding profiles TalNex found. This starts the paid run.
 4. Open the live view to watch the browser, then read the proof report when it finishes (about 10 minutes).
@@ -422,7 +422,7 @@ The folder structure is fixed (see `AGENTS.md`, section 4). A new sub-folder get
 |---|---|
 | `/` (root) | Only `README.md`, `AGENTS.md`, `CLAUDE.md`, `.env.example`, `.gitignore`, `.dockerignore`, `docker-compose.yml` (and your own `.env`, never committed) |
 | `docs/` | `talnex_architecture.md` (the source of truth), `implementation_plan.md`, `harness_handoff.md`, `live_events.md`, study notes |
-| `web/auth.ts`, `web/lib/` | Auth.js setup; `lib/env.ts` is the one place the website reads settings; `lib/api.ts` calls the Go API with a signed token |
+| `web/lib/` | `lib/env.ts` is the one place the website reads settings; `lib/api.ts` calls the Go API (no sign-in, no token) |
 | `web/app/` | Next.js routes: `login/`, `new/hackathon/`, `new/recruiter/`, `new/role/`, `events/[eventId]/` (+ `compare/`, `live/`, `projects/[projectId]/`), `candidates/[candidateId]/` (+ `confirm/`, `live/`, `projects/`), `roles/[roleId]/`, `docs/`, `api/` (live stream, tours, walkthroughs, docs proxy) |
 | `web/components/` | `proof/`, `scores/`, `flags/`, `forms/`, `live/`, `tour/`, `landing/`, `docs/`, `ui/` |
 | `web/content/docs/` | The website docs (`/docs`, Fumadocs): system design, orchestration, safety, the MCP guides and the generated API reference (`npm run docs:generate` in `web/`) |

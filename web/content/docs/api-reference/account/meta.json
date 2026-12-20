@@ -1,9 +1,7 @@
 {
   "title": "Account",
-  "description": "Who the token signs in as.",
+  "description": "The one shared account every request runs as.",
   "pages": [
-    "getMe",
-    "registerPassword",
-    "passwordLogin"
+    "getMe"
   ]
 }

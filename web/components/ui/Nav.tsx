@@ -1,18 +1,10 @@
 import Link from "next/link";
 
-import { auth, signOut } from "@/auth";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { ButtonLink } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
 
-/** The top bar on public pages. The signed-in workspace has its own navigation. */
-export async function Nav() {
-  const signedIn = Boolean((await auth())?.user);
-
-  async function leave() {
-    "use server";
-    await signOut({ redirectTo: "/" });
-  }
-
+/** The top bar on public pages. The workspace pages have their own navigation. */
+export function Nav() {
   return (
     <header className="site-nav">
       <div className="wrap site-nav__inner">
@@ -27,15 +19,9 @@ export async function Nav() {
           <Link className="site-nav__link" href="/docs">
             Docs
           </Link>
-          {signedIn ? (
-            <form action={leave}>
-              <Button variant="ghost">Sign out</Button>
-            </form>
-          ) : (
-            <ButtonLink href="/login" variant="primary">
-              Sign in
-            </ButtonLink>
-          )}
+          <ButtonLink href="/login" variant="primary">
+            Check Project
+          </ButtonLink>
         </nav>
       </div>
     </header>

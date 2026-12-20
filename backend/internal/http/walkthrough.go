@@ -311,20 +311,15 @@ func (s *server) listWalkthroughs(w http.ResponseWriter, r *http.Request, sub wa
 	writeJSON(w, http.StatusOK, out)
 }
 
-// getWalkthrough returns one question and its answer. Only the person who asked it (the report's owner) sees it;
-// anyone else, and a badly formed id, get "not found".
+// getWalkthrough returns one question and its answer. Anyone may open it; a badly formed id gets "not found".
 func (s *server) getWalkthrough(w http.ResponseWriter, r *http.Request) {
-	who, ok := s.identity(w, r)
-	if !ok {
-		return
-	}
 	id := r.PathValue("id")
 	if _, err := uuid.Parse(id); err != nil {
 		writeError(w, http.StatusNotFound, "question not found")
 		return
 	}
 	item, err := s.scanWalkthrough(r.Context(), s.opts.Pool.QueryRow(r.Context(),
-		`SELECT `+walkthroughColumns+` FROM walkthroughs WHERE id = $1::uuid AND owner_id = $2::uuid`, id, who.UserID))
+		`SELECT `+walkthroughColumns+` FROM walkthroughs WHERE id = $1::uuid`, id))
 	if errors.Is(err, pgx.ErrNoRows) {
 		writeError(w, http.StatusNotFound, "question not found")
 		return

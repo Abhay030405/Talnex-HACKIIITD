@@ -9,7 +9,7 @@ export function Hero() {
       <div className="wrap hero-sheet__copy">
         <div className="hero-sheet__main">
           <h1 className="hero-sheet__title">“It works,” says the README.</h1>
-          {/* Signed-out visitors start at sign-in; the link they paste is not sent anywhere (the input has no name). */}
+          {/* Goes to the page that asks which side you want; the link they paste is not sent anywhere (the input has no name). */}
           <form className="hero-sheet__paste" action="/login">
             <label className="hero-sheet__paste-label" htmlFor="hero-project">
               Paste a project

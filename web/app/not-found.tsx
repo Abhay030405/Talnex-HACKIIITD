@@ -15,11 +15,9 @@ export default function NotFound() {
           <span className="login__tag">404</span>
           <h1 className="page-header__title">This page isn&apos;t here</h1>
           <p className="page-header__lead">
-            The link may be old or mistyped, or it points to results that belong to another account. Results are
-            private to the person who started the check.
+            The link may be old or mistyped, or what it points to was deleted.
           </p>
         </div>
-        {/* "/" sends a signed-in person to their own workspace and everyone else to the start page. */}
         <div className="not-found__actions">
           <Link href="/" className="button button--primary">
             <BackIcon />

@@ -143,10 +143,9 @@ func (s *Store) AttachResume(ctx context.Context, candidateID, key string) error
 	return nil
 }
 
-// Get returns a candidate only if the user owns it.
-func (s *Store) Get(ctx context.Context, ownerID, id string) (Candidate, error) {
-	c, err := scan(s.pool.QueryRow(ctx,
-		`SELECT `+columns+` FROM candidates WHERE id = $2::uuid AND owner_id = $1::uuid`, ownerID, id))
+// Get returns a candidate. There is no sign-in, so every caller sees every candidate.
+func (s *Store) Get(ctx context.Context, _, id string) (Candidate, error) {
+	c, err := scan(s.pool.QueryRow(ctx, `SELECT `+columns+` FROM candidates WHERE id = $1::uuid`, id))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Candidate{}, ErrNotFound
 	}
@@ -156,9 +155,9 @@ func (s *Store) Get(ctx context.Context, ownerID, id string) (Candidate, error) 
 	return c, nil
 }
 
-func (s *Store) List(ctx context.Context, ownerID string) ([]Candidate, error) {
-	rows, err := s.pool.Query(ctx,
-		`SELECT `+columns+` FROM candidates WHERE owner_id = $1::uuid ORDER BY created_at DESC`, ownerID)
+// List is every candidate, newest first.
+func (s *Store) List(ctx context.Context, _ string) ([]Candidate, error) {
+	rows, err := s.pool.Query(ctx, `SELECT `+columns+` FROM candidates ORDER BY created_at DESC`)
 	if err != nil {
 		return nil, fmt.Errorf("list candidates: %w", err)
 	}

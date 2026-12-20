@@ -1,0 +1,183 @@
+{
+  "when": "2026-10-24 20:09 UTC",
+  "runs": [
+    {
+      "index": 1,
+      "subject_id": "b80bc07c-f76d-4c61-aa2b-f9dedb03b57c",
+      "finished": true,
+      "seconds": 87.06300000000192,
+      "cost_usd": 0.00571,
+      "talnex": 100.0,
+      "coverage": 25.0,
+      "flags": [],
+      "claims": {
+        "Create an account with an email and a password and reach the notes page": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": 10.0,
+          "reason": "10/10 for fresher: + Sign-up form accepts email and password; Account is actually created and stored ? not checked: Wrong or malformed email is rejected with a message; Empty or too-short password is rejected"
+        },
+        "Add a note with a title and see it in the list": {
+          "verdict": "could_not_test",
+          "confidence": "low",
+          "feature_score": null,
+          "reason": "not scored: it could not be tested"
+        },
+        "Notes are still in the list after the page is reloaded": {
+          "verdict": "could_not_test",
+          "confidence": "low",
+          "feature_score": null,
+          "reason": "not scored: it could not be tested"
+        },
+        "Sign out and be taken back to the start screen": {
+          "verdict": "could_not_test",
+          "confidence": "low",
+          "feature_score": null,
+          "reason": "not scored: it could not be tested"
+        }
+      }
+    },
+    {
+      "index": 2,
+      "subject_id": "934dc74b-a80b-4e72-b30a-4227924680be",
+      "finished": true,
+      "seconds": 105.06299999999828,
+      "cost_usd": 0.0057,
+      "talnex": 100.0,
+      "coverage": 25.0,
+      "flags": [],
+      "claims": {
+        "Create an account with an email and a password and reach the notes page": {
+          "verdict": "works",
+          "confidence": "medium",
+          "feature_score": 10.0,
+          "reason": "10/10 for fresher: + signup form accepts email and password; account is actually created and stored ? not checked: can log back in with the same credentials; duplicate email is rejected with a message"
+        },
+        "Add a note with a title and see it in the list": {
+          "verdict": "could_not_test",
+          "confidence": "low",
+          "feature_score": null,
+          "reason": "not scored: it could not be tested"
+        },
+        "Notes are still in the list after the page is reloaded": {
+          "verdict": "could_not_test",
+          "confidence": "low",
+          "feature_score": null,
+          "reason": "not scored: it could not be tested"
+        },
+        "Sign out and be taken back to the start screen": {
+          "verdict": "could_not_test",
+          "confidence": "low",
+          "feature_score": null,
+          "reason": "not scored: it could not be tested"
+        }
+      }
+    }
+  ],
+  "analysis": {
+    "app": "login_pw_1",
+    "runs": 2,
+    "claims": [
+      {
+        "claim": "Create an account with an email and a password and reach the notes page",
+        "control": false,
+        "expected": "works",
+        "verdicts": [
+          "works",
+          "works"
+        ],
+        "majority": "works",
+        "agreeing_runs": 2,
+        "steady": true,
+        "majority_is_expected": true,
+        "wrong_runs": 0,
+        "feature_scores": [
+          10.0,
+          10.0
+        ],
+        "score_spread": 0.0
+      },
+      {
+        "claim": "Add a note with a title and see it in the list",
+        "control": false,
+        "expected": "works",
+        "verdicts": [
+          "could_not_test",
+          "could_not_test"
+        ],
+        "majority": "could_not_test",
+        "agreeing_runs": 2,
+        "steady": true,
+        "majority_is_expected": false,
+        "wrong_runs": 0,
+        "feature_scores": [],
+        "score_spread": 0.0
+      },
+      {
+        "claim": "Notes are still in the list after the page is reloaded",
+        "control": false,
+        "expected": "works",
+        "verdicts": [
+          "could_not_test",
+          "could_not_test"
+        ],
+        "majority": "could_not_test",
+        "agreeing_runs": 2,
+        "steady": true,
+        "majority_is_expected": false,
+        "wrong_runs": 0,
+        "feature_scores": [],
+        "score_spread": 0.0
+      },
+      {
+        "claim": "Sign out and be taken back to the start screen",
+        "control": false,
+        "expected": "works",
+        "verdicts": [
+          "could_not_test",
+          "could_not_test"
+        ],
+        "majority": "could_not_test",
+        "agreeing_runs": 2,
+        "steady": true,
+        "majority_is_expected": false,
+        "wrong_runs": 0,
+        "feature_scores": [],
+        "score_spread": 0.0
+      }
+    ],
+    "pairs": {
+      "correct": 2,
+      "wrong": 0,
+      "unconfirmed": 6,
+      "total": 8
+    },
+    "accuracy": 25.0,
+    "talnex_scores": [
+      100.0,
+      100.0
+    ],
+    "talnex_spread": 0.0,
+    "flags_per_run": [
+      0,
+      0
+    ],
+    "seconds_per_run": [
+      87,
+      105
+    ],
+    "cost_per_run": [
+      0.0057,
+      0.0057
+    ],
+    "checks": {
+      "every run finished": true,
+      "no wrong verdicts": true,
+      "every claim steady (same verdict in 2 of 2 runs)": true,
+      "majority verdict is the expected one for every claim": false,
+      "TalNex score spread within 10 points": true,
+      "no unexpected red flags": true
+    },
+    "passed": false
+  }
+}

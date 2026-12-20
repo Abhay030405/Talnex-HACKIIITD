@@ -2,11 +2,14 @@
 
 - Never pay, delete or message real people, and label the free text we create "TalNex test".
 - Run limits: tries per claim and live agent runs per project, counted in the database so a
-  restart can't reset them.
+  restart can't reset them. The limits apply to one check: a judge's "Check again" starts a new
+  check with fresh limits (the architecture's on-demand "Re-run"), so the count starts at that check's
+  `since` time. A crash and job retry inside the same check keeps the same `since`, so it can't reset them.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Optional
 
 from psycopg_pool import ConnectionPool
@@ -56,35 +59,38 @@ class RunsUsed:
 
 
 # Live runs only: sandbox requests are free and capped by tries per claim, not by agent runs.
+# With no `since`, every run ever made counts.
 _RUNS_USED_SQL = """
-SELECT (SELECT count(*) FROM test_runs WHERE claim_id = me.id),
+SELECT (SELECT count(*) FROM test_runs
+         WHERE claim_id = me.id AND (%(since)s::timestamptz IS NULL OR started_at >= %(since)s::timestamptz)),
        (SELECT count(*)
           FROM test_runs r JOIN claims c ON c.id = r.claim_id
          WHERE r.track = 'live'
+           AND (%(since)s::timestamptz IS NULL OR r.started_at >= %(since)s::timestamptz)
            AND ((me.project_id IS NOT NULL AND c.project_id = me.project_id)
              OR (me.candidate_project_id IS NOT NULL AND c.candidate_project_id = me.candidate_project_id)))
-  FROM claims me WHERE me.id = %s::uuid
+  FROM claims me WHERE me.id = %(claim)s::uuid
 """
 
 
-def runs_used(pool: ConnectionPool, claim_id: str) -> RunsUsed:
-    """Both counts in one query. An unknown claim has used nothing."""
+def runs_used(pool: ConnectionPool, claim_id: str, since: Optional[datetime] = None) -> RunsUsed:
+    """Both counts in one query, for the check that started at `since`. An unknown claim has used nothing."""
     with pool.connection() as conn:
-        row = conn.execute(_RUNS_USED_SQL, (claim_id,)).fetchone()
+        row = conn.execute(_RUNS_USED_SQL, {"claim": claim_id, "since": since}).fetchone()
     return RunsUsed(int(row[0]), int(row[1])) if row else RunsUsed(0, 0)
 
 
-def tries_used_for_claim(pool: ConnectionPool, claim_id: str) -> int:
-    return runs_used(pool, claim_id).claim_tries
+def tries_used_for_claim(pool: ConnectionPool, claim_id: str, since: Optional[datetime] = None) -> int:
+    return runs_used(pool, claim_id, since).claim_tries
 
 
-def runs_used_for_subject(pool: ConnectionPool, claim_id: str) -> int:
-    return runs_used(pool, claim_id).subject_runs
+def runs_used_for_subject(pool: ConnectionPool, claim_id: str, since: Optional[datetime] = None) -> int:
+    return runs_used(pool, claim_id, since).subject_runs
 
 
-def ensure_can_run(pool: ConnectionPool, claim_id: str, limits: RunLimits) -> None:
-    """Raise LimitReached if one more run would go over a limit."""
-    used = runs_used(pool, claim_id)
+def ensure_can_run(pool: ConnectionPool, claim_id: str, limits: RunLimits, since: Optional[datetime] = None) -> None:
+    """Raise LimitReached if one more run in the check that started at `since` would go over a limit."""
+    used = runs_used(pool, claim_id, since)
     if used.claim_tries >= limits.max_tries_per_claim:
         raise LimitReached(f"already tried this claim {used.claim_tries} times (limit {limits.max_tries_per_claim})")
     if used.subject_runs >= limits.max_runs_per_subject:

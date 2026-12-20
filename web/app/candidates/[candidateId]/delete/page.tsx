@@ -4,7 +4,6 @@ import { notFound, unstable_rethrow } from "next/navigation";
 
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ApiError, apiFetch } from "@/lib/api";
-import { requireRole } from "@/lib/session";
 import type { CandidateSummary } from "@/lib/types";
 
 import { deleteCandidateAction } from "../actions";
@@ -26,7 +25,6 @@ export default async function DeleteCandidatePage({
 }) {
   const { candidateId } = await params;
   const { error } = await searchParams;
-  await requireRole("recruiter");
 
   let candidate: CandidateSummary;
   try {

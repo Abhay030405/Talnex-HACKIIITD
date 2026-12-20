@@ -67,11 +67,12 @@ def extra_plans(plans: Sequence[TestPlan], how_many: int) -> list[TestPlan]:
 
 
 def judge_one(sv: Any, info: SubjectInfo, claim: Claim, saved: Mapping[str, Any], job_id: Optional[str],
-              events: Any = None) -> str:
+              events: Any = None, since: Optional[datetime] = None) -> str:
     """Test one claim and save its result. Returns the verdict. Never raises: our problems are "could not test".
 
     `sv` is the shared services object (worker/services.py): pool, cfg, model, tinyfish, files, connect,
-    uploads_root, mailbox_for and smsbox_for. `events` streams progress to the live view."""
+    uploads_root, mailbox_for and smsbox_for. `events` streams progress to the live view. `since` is when this
+    check started; the run limits count only the runs made since then."""
     ev = (events or NullEmitter()).child(claim_id=claim.id)
 
     def finish(result: Result) -> str:
@@ -119,7 +120,7 @@ def judge_one(sv: Any, info: SubjectInfo, claim: Claim, saved: Mapping[str, Any]
                             client=sv.model, claim=claim,
                             plan=p, site_url=info.live_url, subject_id=info.id, limits=limits, runner_cfg=cfg.runner,
                             uploads_root=sv.uploads_root, way_in=way_in.instructions, mailbox=mailbox, smsbox=smsbox,
-                            job_id=job_id, connect=sv.connect, on_hidden_text=on_hidden_text, on_event=ev)
+                            job_id=job_id, connect=sv.connect, on_hidden_text=on_hidden_text, on_event=ev, since=since)
             try:
                 flag_leaks(record)
             except Exception as err:  # a leak flag that cannot be saved never stops the test
@@ -195,7 +196,7 @@ def live_test_subject(sv: Any, info: SubjectInfo, claims: Sequence[Claim], prech
     def work(claim: Claim) -> str:
         if seconds_left() < MIN_SECONDS_TO_START_A_CLAIM:
             return skip(claim, "not tested: the stage ran out of time")
-        return judge_one(sv, info, claim, claim_plans.get(claim.id, {"error": "no plan was saved"}), job_id, events)
+        return judge_one(sv, info, claim, claim_plans.get(claim.id, {"error": "no plan was saved"}), job_id, events, since)
 
     with ThreadPoolExecutor(max_workers=max(1, min(sv.cfg.tinyfish.parallel_runs, len(todo) or 1))) as threads:
         verdicts = list(threads.map(work, todo))

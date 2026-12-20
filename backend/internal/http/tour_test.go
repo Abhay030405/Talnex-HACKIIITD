@@ -23,7 +23,7 @@ type tourStarted struct {
 func TestGuidedTourChat(t *testing.T) {
 	pool := dbtest.Pool(t)
 	srv := httptest.NewServer(apihttp.NewHandler(apihttp.Options{
-		Pool: pool, AuthSecret: secret, WebOrigin: "http://localhost:3000",
+		Pool: pool, WebOrigin: "http://localhost:3000",
 		Files: &fakeFiles{saved: map[string][]byte{}}, ProofLinks: fakeLinks{}, Tour: apihttp.TourLimits{PerDay: 2},
 		Log: slog.New(slog.NewTextHandler(io.Discard, nil)),
 	}))

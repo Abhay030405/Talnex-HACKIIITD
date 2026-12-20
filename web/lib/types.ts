@@ -27,7 +27,7 @@ export interface JobRow {
 
 // ---------- Roles ----------
 
-/** Who an account is. One role per account, set by the sign-in door used first (backend/internal/auth). */
+/** The two sides of the website. There is no sign-in: anyone may open either side. */
 export type Role = "recruiter" | "organizer";
 
 export const ROLES: readonly Role[] = ["recruiter", "organizer"];
@@ -42,6 +42,19 @@ export function homePath(role: Role): string {
 }
 
 export const ROLE_NAMES: Record<Role, string> = { recruiter: "Recruiter", organizer: "Hackathon organizer" };
+
+const SIDE_PATHS: Record<Role, string[]> = {
+  recruiter: ["/recruiter", "/candidates", "/roles", "/new/recruiter", "/new/role"],
+  organizer: ["/organizer", "/events", "/new/hackathon"],
+};
+
+/** Which side of the website a page belongs to, from its address, or null for a public page. */
+export function sideOfPath(path: string): Role | null {
+  for (const role of ROLES) {
+    if (SIDE_PATHS[role].some((p) => path === p || path.startsWith(`${p}/`))) return role;
+  }
+  return null;
+}
 
 // ---------- Role level: how strictly a project is judged ----------
 

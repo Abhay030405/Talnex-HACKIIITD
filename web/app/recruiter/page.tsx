@@ -6,24 +6,21 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { StatTile } from "@/components/ui/StatTile";
 import { BADGE_CLASS, candidateStatus, countByStage, formatDate } from "@/lib/format";
 import { load } from "@/lib/load";
-import { requireRole } from "@/lib/session";
 import { roleLabel, type CandidateSummary, type JobRole } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Candidates" };
 
 export default async function RecruiterWorkspace() {
-  const session = await requireRole("recruiter");
   const { data, problem } = await load<CandidateSummary[]>("/v1/candidates", "your candidates");
   const roles = (await load<JobRole[]>("/v1/roles", "your roles")).data ?? [];
   const candidates = data ?? [];
   const counts = countByStage(candidates);
-  const name = session.user.name || session.user.email || "there";
 
   return (
     <div className="stack">
       <PageHeader
         title="Candidates"
-        lead={`Welcome back, ${name}. Every check shows its proof.`}
+        lead="Every check shows its proof."
         actions={
           <div className="row">
             <Link href="/new/role" className="button button--primary">

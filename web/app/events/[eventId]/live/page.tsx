@@ -4,14 +4,12 @@ import { notFound } from "next/navigation";
 import { LiveView } from "@/components/live/LiveView";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { getEventOverview } from "@/lib/project-card";
-import { requireRole } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Watch live" };
 
 /** Every team of the event being checked, live: one panel per team. */
 export default async function EventLivePage({ params }: { params: Promise<{ eventId: string }> }) {
   const { eventId } = await params;
-  await requireRole("organizer");
   const overview = await getEventOverview(eventId);
   if (!overview) notFound();
   const { event, projects } = overview;

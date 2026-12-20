@@ -77,7 +77,6 @@ func run(log *slog.Logger) error {
 
 	handler := apihttp.NewHandler(apihttp.Options{
 		Pool:               pool,
-		AuthSecret:         cfg.API.AuthSecret,
 		WebOrigin:          cfg.API.WebOrigin,
 		EnableDevEndpoints: cfg.API.EnableDevEndpoints,
 		SMSGatewayKey:      cfg.API.SMSGatewayKey,

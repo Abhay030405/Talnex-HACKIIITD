@@ -20,6 +20,7 @@ import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any, Optional, Protocol
 
 from psycopg_pool import ConnectionPool
@@ -315,12 +316,14 @@ def run_http_plan(
     default_headers: Optional[dict[str, str]] = None,
     variables_out: Optional[dict[str, str]] = None,
     cookies_out: Optional[dict[str, str]] = None,
+    since: Optional[datetime] = None,
 ) -> RunRecord:
     """Run one plan for one claim and save the run, its steps and their proof. Raises LimitReached when the claim has used
-    all its tries (nothing is created then). A problem on our side ends the run as blocked, never as broken."""
+    all its tries in the check that started at `since` (nothing is created then). A problem on our side ends the run as
+    blocked, never as broken."""
     if claim.id is None:
         raise ValueError("the claim must be saved before it can be tested")
-    used = tries_used_for_claim(pool, claim.id)
+    used = tries_used_for_claim(pool, claim.id, since)
     if used >= max_tries_per_claim:
         raise LimitReached(f"already tried this claim {used} times (limit {max_tries_per_claim})")
     try_number = next_try_number(pool, claim.id) or 1

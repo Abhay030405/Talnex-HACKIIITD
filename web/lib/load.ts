@@ -20,7 +20,6 @@ export async function load<T>(path: string, what: string): Promise<Loaded<T>> {
 
 export function problemText(error: unknown, what: string): string {
   if (error instanceof ApiError) {
-    if (error.status === 403) return `${error.message}. Sign out and use the other sign-in.`;
     if (error.status === 404) return `We could not find ${what}.`;
     if (error.status === 503 || error.status === 504) return `${error.message} Please try again in a moment.`;
   }

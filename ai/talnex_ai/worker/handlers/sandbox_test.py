@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import logging
 import re
+from datetime import datetime
 from typing import Any, Mapping, Optional
 
 from talnex_ai.claims.store import load_claims
@@ -32,7 +33,7 @@ from talnex_ai.tinyfish.client import FetchResult
 from talnex_ai.worker.registry import JobContext, stage
 from talnex_ai.worker.resilience import never_stall
 from talnex_ai.worker.services import Services, get_services
-from talnex_ai.worker.subjects import SubjectInfo, load_subject_info, stage_result, subject_of
+from talnex_ai.worker.subjects import SubjectInfo, job_started_at, load_subject_info, stage_result, subject_of
 
 log = logging.getLogger("talnex.sandbox_test")
 
@@ -59,6 +60,15 @@ def setup_result(claim_id: str, run: SandboxRun) -> Result:
                   reason=f"it installed and started {how} and answered on port {run.port}")
 
 
+def _check_started(sv: Services, job: Job) -> Optional[datetime]:
+    """When this check's sandbox_test job was queued; None (count every run) if the job row can't be read."""
+    try:
+        return job_started_at(sv.pool, job)
+    except Exception as exc:
+        log.warning("could not read when job %s started, so run limits count every run: %s", job.id, exc)
+        return None
+
+
 def _alternate_deterministic(plan: HttpPlan) -> HttpPlan:
     """The same checks built another way: each path with its trailing slash added or removed (apps often treat the two differently)."""
     def flip(path: str) -> str:
@@ -70,6 +80,7 @@ def _alternate_deterministic(plan: HttpPlan) -> HttpPlan:
 def _judge(sv: Services, info: SubjectInfo, run: SandboxRun, vm, claim: Claim, plans: list[HttpPlan], routes, job: Job,
            auth: dict[str, str]) -> Result:
     cfg = sv.cfg
+    since = _check_started(sv, job)  # the run limits count only this check's runs, so "Check again" can test again
     health = run.resources.get("health_path") or "/"
     port = int(run.port or 0)
     main = next((p for p in plans if p.test_type == claim_main_type(claim, plans)), plans[0])
@@ -86,7 +97,7 @@ def _judge(sv: Services, info: SubjectInfo, run: SandboxRun, vm, claim: Claim, p
         cookies: dict[str, str] = {}
         record = run_http_plan(pool=sv.pool, files=sv.files, vm=vm, port=port, claim=claim, plan=p, subject_id=info.id,
                                max_tries_per_claim=cfg.limits.max_tries_per_claim, default_headers=dict(auth) or None,
-                               variables_out=captured, cookies_out=cookies)
+                               variables_out=captured, cookies_out=cookies, since=since)
         if is_sign_in and record.outcome in ("works", "partly_works"):
             # every later test now sends this token or session cookie (access tests go without on purpose)
             auth.update(session_header_from(p, captured, cookies))

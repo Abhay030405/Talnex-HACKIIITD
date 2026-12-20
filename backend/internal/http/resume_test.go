@@ -10,9 +10,7 @@ import (
 	nethttp "net/http"
 	"net/http/httptest"
 	"testing"
-	"time"
 
-	"github.com/Abhay030405/Talnex-HACKIIITD/backend/internal/auth"
 	"github.com/Abhay030405/Talnex-HACKIIITD/backend/internal/db/dbtest"
 	apihttp "github.com/Abhay030405/Talnex-HACKIIITD/backend/internal/http"
 )
@@ -29,7 +27,7 @@ func setupResume(t *testing.T) (*httptest.Server, *fakeFiles) {
 	t.Helper()
 	files := &fakeFiles{saved: map[string][]byte{}}
 	h := apihttp.NewHandler(apihttp.Options{
-		Pool: dbtest.Pool(t), AuthSecret: secret, WebOrigin: "http://localhost:3000",
+		Pool: dbtest.Pool(t), WebOrigin: "http://localhost:3000",
 		Files: files, Log: slog.New(slog.NewTextHandler(io.Discard, nil)),
 	})
 	srv := httptest.NewServer(h)
@@ -46,10 +44,6 @@ func upload(t *testing.T, base, email, id, field string, data []byte) (*nethttp.
 	_ = mw.Close()
 	req, _ := nethttp.NewRequest("POST", base+"/v1/candidates/"+id+"/resume", &body)
 	req.Header.Set("Content-Type", mw.FormDataContentType())
-	if email != "" {
-		tok, _ := auth.Sign(secret, email, "", time.Minute)
-		req.Header.Set("Authorization", "Bearer "+tok)
-	}
 	resp, err := nethttp.DefaultClient.Do(req)
 	if err != nil {
 		t.Fatal(err)
@@ -94,9 +88,6 @@ func TestResumeUploadRules(t *testing.T) {
 	srv, files := setupResume(t)
 	id := makeCandidate(t, srv.URL, "cv2@example.com")
 
-	if resp, _ := upload(t, srv.URL, "cv3@example.com", id, "resume", []byte("%PDF-1.4")); resp.StatusCode != 404 {
-		t.Errorf("a stranger got %d, want 404", resp.StatusCode)
-	}
 	if resp, _ := upload(t, srv.URL, "cv2@example.com", id, "resume", []byte("not a pdf at all")); resp.StatusCode != 400 {
 		t.Errorf("a text file got %d, want 400", resp.StatusCode)
 	}
@@ -109,8 +100,5 @@ func TestResumeUploadRules(t *testing.T) {
 	}
 	if len(files.saved) != 0 {
 		t.Errorf("a refused upload was saved: %v", files.saved)
-	}
-	if resp, _ := upload(t, srv.URL, "", id, "resume", []byte("%PDF-1.4")); resp.StatusCode != 401 {
-		t.Errorf("no sign-in got %d, want 401", resp.StatusCode)
 	}
 }
