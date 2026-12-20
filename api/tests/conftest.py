@@ -54,5 +54,4 @@ def base_env():
         "TINYFISH_AGENT_BASE_URL": "https://agent.tinyfish.ai",
         "TINYFISH_BROWSER_BASE_URL": "https://api.browser.tinyfish.ai",
         "TINYFISH_FETCH_BASE_URL": "https://api.fetch.tinyfish.ai",
-        "AGENTMAIL_BASE_URL": "https://api.agentmail.to",
     }

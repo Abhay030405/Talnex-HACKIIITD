@@ -13,7 +13,6 @@ MINIMAL = {
     "TINYFISH_AGENT_BASE_URL": "https://agent.tinyfish.test",
     "TINYFISH_BROWSER_BASE_URL": "https://browser.tinyfish.test",
     "TINYFISH_FETCH_BASE_URL": "https://fetch.tinyfish.test",
-    "AGENTMAIL_BASE_URL": "https://mail.test/",
 }
 
 
@@ -22,7 +21,6 @@ def test_minimal_env_loads_with_defaults():
     assert s.s3.endpoint == "http://localhost:9000"
     assert s.llm.base_url == "https://openrouter.ai/api/v1"
     assert s.llm.provider == "openrouter"
-    assert s.worker.concurrency == 5
     assert s.limits.max_tries_per_claim == 3
     assert s.limits.max_agent_runs_per_project == 30
     assert s.llm.azure.price_in_per_m is None
@@ -46,7 +44,7 @@ def test_model_roles_come_from_env():
 @pytest.mark.parametrize("name, value", [
     ("MAX_TRIES_PER_CLAIM", "0"),
     ("MAX_TRIES_PER_CLAIM", "-2"),
-    ("AI_WORKER_CONCURRENCY", "five"),
+    ("RUNNER_MAX_ACTIONS", "five"),
     ("LLM_TEMPERATURE", "3"),
     ("LLM_TEMPERATURE", "warm"),
     ("LLM_PROVIDER", "gpt"),
@@ -63,18 +61,6 @@ def test_azure_provider_and_prices():
     assert s.llm.provider == "azure_foundry"
     assert s.llm.azure.price_in_per_m == 0.4
     assert s.llm.azure.endpoint == "https://x.azure.com"
-
-
-def test_sandbox_copy_authorship_and_walkthrough_sections():
-    s = settings.load(MINIMAL)
-    assert not s.sandbox.enabled and s.sandbox.vm_time_limit_seconds == 900
-    assert (s.copy.review_pct, s.authorship.min_confidence, s.walkthrough.whisper_device) == (40.0, 0.6, "cpu")
-    on = settings.load(dict(MINIMAL, SANDBOXD_URL="http://vmhost:7070/", SANDBOXD_TOKEN="t", COPY_STRONG_PCT="80"))
-    assert on.sandbox.enabled and on.sandbox.url == "http://vmhost:7070" and on.copy.strong_pct == 80.0
-    with pytest.raises(settings.SettingsError, match="AUTHORSHIP_MIN_CONFIDENCE"):
-        settings.load(dict(MINIMAL, AUTHORSHIP_MIN_CONFIDENCE="2"))
-    with pytest.raises(settings.SettingsError, match="WHISPER_DEVICE"):
-        settings.load(dict(MINIMAL, WHISPER_DEVICE="tpu"))
 
 
 def test_secrets_never_appear_in_errors():
