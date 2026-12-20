@@ -9,7 +9,7 @@ from .test_app_flow import services
 
 @pytest.fixture
 def client(pool):
-    with TestClient(main.create_app(services(pool))) as c:
+    with TestClient(main.create_app(services(pool)), raise_server_exceptions=False) as c:
         yield c
 
 
@@ -112,3 +112,10 @@ def test_the_stream_sends_saved_messages(client, pool, monkeypatch):
             if line.startswith("data:"):
                 break
     assert "Found 2 claims" in lines[-1] and "Starting" not in "".join(lines)
+
+
+def test_an_unexpected_failure_is_plain_json(client, monkeypatch):
+    monkeypatch.setattr(main.store, "list_batches", lambda *a: 1 / 0)
+    response = client.get("/v1/hackathon/batches")
+    assert response.status_code == 500
+    assert response.json() == {"error": "Something went wrong on the TalNex server. Try again."}

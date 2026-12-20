@@ -110,6 +110,11 @@ def create_app(services: Optional[Services] = None) -> FastAPI:
     async def plain_error(_request: Request, exc: HTTPException):
         return JSONResponse({"error": str(exc.detail)}, status_code=exc.status_code)
 
+    @app.exception_handler(Exception)
+    async def unexpected_error(_request: Request, exc: Exception):
+        log.exception("unexpected error", exc_info=exc)
+        return JSONResponse({"error": "Something went wrong on the TalNex server. Try again."}, status_code=500)
+
     @app.get("/healthz")
     def healthz():
         return {"status": "ok"}

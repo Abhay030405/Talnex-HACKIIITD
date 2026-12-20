@@ -91,6 +91,13 @@ def test_bad_resumes_are_refused(pool, monkeypatch):
     assert store.list_batches(pool, "recruiter") == []
 
 
+def test_a_model_that_does_not_answer_gives_plain_words(pool, monkeypatch):
+    monkeypatch.setattr(intake, "pdf_text", lambda data: "text")
+    monkeypatch.setattr(intake, "read_resume", lambda model, text: (_ for _ in ()).throw(OSError("name not known")))
+    with pytest.raises(intake.IntakeError, match="did not answer"):
+        intake.from_resume(services(pool), "cv.pdf", b"%PDF-1.7 fake")
+
+
 # ------------------------------------------------------------------------------------------------- one test
 
 def one_project(pool, description="Users can add a task\nUsers can delete a task", url="https://todo.example.com",

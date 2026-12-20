@@ -57,7 +57,12 @@ def from_resume(sv: Services, filename: str, data: bytes) -> str:
     except ResumeError as err:
         raise IntakeError(f"the resume could not be read: {err}") from err
 
-    found = read_resume(sv.model, text)
+    try:
+        found = read_resume(sv.model, text)
+    except Exception as err:  # the model or its network: the reviewer gets plain words, the log gets the cause
+        log.warning("reading a resume failed: %s", err)
+        raise IntakeError("the resume could not be read right now (the AI model did not answer). "
+                          "Try again in a moment.") from err
     if not found.projects:
         raise IntakeError("no projects were found in this resume")
     projects = [store.NewProject(name=p.name, live_url=clean_url(p.live_url), repo_url=clean_url(p.repo_url),
