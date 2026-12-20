@@ -18,7 +18,7 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-const files = [...SOURCE_DIRS.map((d) => join(ROOT, d)).flatMap(sourceFiles), join(ROOT, "auth.ts")].filter(existsSync);
+const files = SOURCE_DIRS.map((d) => join(ROOT, d)).flatMap(sourceFiles);
 const read = (file: string) => readFileSync(file, "utf8");
 const short = (file: string) => relative(ROOT, file).split(sep).join("/");
 const offending = (test: (text: string) => boolean) => files.filter((f) => test(read(f))).map(short);
@@ -33,10 +33,7 @@ describe("components", () => {
   });
 
   it("use no inline styles", () => {
-    // The one exception: React Flow gives the docs' orchestration diagram its node sizes and label positions at run
-    // time, so that file may set them inline. Colours, fonts and spacing there still come from globals.css.
-    const geometry = new Set(["components/docs/diagrams/orchestration-flow.tsx"]);
-    const styled = offending((t) => /\sstyle=\{|\sstyle="/.test(t)).filter((f) => !geometry.has(f));
+    const styled = offending((t) => /\sstyle=\{|\sstyle="/.test(t));
     expect(styled).toEqual([]);
   });
 
@@ -57,9 +54,7 @@ describe("components", () => {
       }
     }
     // A class ending in "--" is a prefix finished at run time, like "score-chip--" + level.
-    // "not-prose" is fumadocs' own switch that keeps its prose styles off a block (the docs diagrams); it has no rule.
-    const vendor = new Set(["not-prose"]);
-    const missing = [...used].filter((c) => !c.endsWith("--") && !vendor.has(c) && !new RegExp(`\\.${c}(?![\\w-])`).test(css));
+    const missing = [...used].filter((c) => !c.endsWith("--") && !new RegExp(`\\.${c}(?![\\w-])`).test(css));
     expect(missing).toEqual([]);
   });
 });
