@@ -53,7 +53,7 @@ def test_errors_say_where_the_problem_is():
 
 
 def test_parse_list_bare_or_under_a_key():
-    claim = json.dumps({"text": "users can sign up", "claim_group": "Accounts", "importance": 3, "source": "video"})
+    claim = json.dumps({"text": "users can sign up", "claim_group": "Accounts", "importance": 3, "source": "resume"})
     assert len(parse_list(Claim, f"[{claim}]")) == 1
     assert len(parse_list(Claim, f'{{"claims": [{claim}, {claim}]}}', key="claims")) == 2
     with pytest.raises(FormatError, match="item 2"):
@@ -63,19 +63,19 @@ def test_parse_list_bare_or_under_a_key():
 
 
 def test_untestable_claim_needs_a_reason():
-    base = {"text": "uses machine learning", "claim_group": "AI", "importance": 2, "source": "video"}
+    base = {"text": "uses machine learning", "claim_group": "AI", "importance": 2, "source": "resume"}
     with pytest.raises(ValueError, match="untestable_reason"):
         Claim(**base, testable=False)
     assert Claim(**base, testable=False, untestable_reason="needs a paid account").testable is False
 
 
 def test_whitespace_is_trimmed_and_limits_hold():
-    claim = Claim(text="  search works  ", claim_group="Search", importance=1, source="readme")
+    claim = Claim(text="  search works  ", claim_group="Search", importance=1, source="description")
     assert claim.text == "search works"
     with pytest.raises(ValueError):
-        Claim(text="x" * 401, claim_group="Search", importance=1, source="readme")
+        Claim(text="x" * 401, claim_group="Search", importance=1, source="description")
     with pytest.raises(ValueError):
-        Claim(text="search works", claim_group="Search", importance=5, source="readme")
+        Claim(text="search works", claim_group="Search", importance=5, source="description")
 
 
 def test_result_and_step_checks():
