@@ -21,6 +21,7 @@ MODEL_ROLES = {
     "opinion_b": "MODEL_OPINION_B",
     "copy_review": "MODEL_COPY_REVIEW",
     "tour_guide": "MODEL_TOUR_GUIDE",
+    "chat": "MODEL_CHAT",
 }
 
 PROVIDERS = ("openrouter", "azure_foundry")
