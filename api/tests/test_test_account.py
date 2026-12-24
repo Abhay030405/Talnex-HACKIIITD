@@ -36,3 +36,11 @@ def test_the_password_is_hidden_in_chat_text():
 def test_the_planner_is_told_each_test_starts_without_an_account():
     from talnex_ai.llm.prompts.test_planner import SYSTEM
     assert "new, empty browser" in SYSTEM and "create the account, sign out, then sign in" in SYSTEM
+
+
+def test_a_sign_in_plan_may_sign_out_on_the_way_but_not_add_private_page_checks():
+    from talnex_ai.testing.scope import extra_requirement
+    steps = "Create the account. You are signed out and back on the welcome page. You are signed in."
+    assert extra_requirement("Sign in with an existing account", steps) is None
+    assert extra_requirement("Sign in with an existing account", steps + " Private pages stay blocked.")
+    assert extra_requirement("Users can add notes", steps) == "private pages are blocked"
