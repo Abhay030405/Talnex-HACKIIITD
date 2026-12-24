@@ -46,6 +46,8 @@ class LLMSettings:
     max_retries: int
     timeout_seconds: float
     max_tokens: int = 16384            # sent on every call without its own cap
+    # After the primary refuses for an account reason (no credits, bad key), skip it this long
+    primary_cooldown_seconds: int = 600
 
 
 @dataclass(frozen=True)
@@ -220,6 +222,7 @@ def load(source: Optional[Mapping[str, str]] = None) -> Settings:
         max_retries=env.whole("LLM_MAX_RETRIES", 3),
         timeout_seconds=float(env.whole("LLM_TIMEOUT_SECONDS", 120)),
         max_tokens=env.whole("LLM_MAX_TOKENS", 16384),
+        primary_cooldown_seconds=env.whole("LLM_PRIMARY_COOLDOWN_SECONDS", 600),
     )
     limits = LimitSettings(
         max_tries_per_claim=env.whole("MAX_TRIES_PER_CLAIM", 3),

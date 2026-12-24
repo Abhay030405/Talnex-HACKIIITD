@@ -168,3 +168,26 @@ def test_build_uses_the_fallback_only_when_set():
     built = build_llm_client(settings.load(dict(ENV, **FALLBACK)))
     assert built.fallback.service.model == "tfy-managed/sonnet-test"
     assert built.fallback.service.base_url == "https://tf.test"
+
+
+def test_an_account_refusal_skips_grok_for_a_while():
+    now = [100.0]
+    grok_server = FakeServer((402, {"error": "out of credits"}), (200, answer("grok is back")))
+    grok, _ = client(grok_server)
+    tf_server = FakeServer((200, answer("one")), (200, answer("two")))
+    tf, _ = client(tf_server, env=FALLBACK, which="fallback")
+    both = FallbackClient(grok, tf, cooldown_seconds=600, clock=lambda: now[0])
+    assert both.chat("chat", []).text == "one"
+    assert both.chat("chat", []).text == "two"          # Grok is not asked again while it is out
+    assert len(grok_server.requests) == 1
+    now[0] += 601
+    assert both.chat("chat", []).text == "grok is back"  # after the wait, Grok is tried again
+
+
+def test_a_passing_error_does_not_skip_grok():
+    grok_server = FakeServer((400, {"error": "bad request"}), (200, answer("grok")))
+    grok, _ = client(grok_server)
+    tf, _ = client(FakeServer((200, answer("tf"))), env=FALLBACK, which="fallback")
+    both = FallbackClient(grok, tf)
+    assert both.chat("chat", []).text == "tf"
+    assert both.chat("chat", []).text == "grok"
