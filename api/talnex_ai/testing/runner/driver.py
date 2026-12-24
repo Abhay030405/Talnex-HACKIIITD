@@ -20,6 +20,7 @@ from talnex_ai.testing.runner.devtools import DevtoolsWatch, bare_url
 log = logging.getLogger("talnex.runner")
 
 ACTION_TIMEOUT_MS = 8000
+RETRY_CLICK_TIMEOUT_MS = 4000  # the second click, without the readiness checks
 MAX_LEAK_READS = 40          # API answers read for leaks per step
 MAX_LEAK_BYTES = 64 * 1024   # of each answer
 NAVIGATE_TIMEOUT_MS = 30000
@@ -41,6 +42,14 @@ ANY_ORDER = {
 
 class ActionError(RuntimeError):
     """The action couldn't be done on the page (element not found, timeout...). The model is told and tries again."""
+
+
+# The remote browser went away mid-test. That is our side, never the site's: the try ends and another one starts.
+BROWSER_GONE = "the test browser closed (a problem on our side)"
+
+
+class BrowserGone(ActionError):
+    """The page, its context or the whole browser closed, so no further action can work in this try."""
 
 
 class PageDriver(Protocol):
@@ -205,7 +214,7 @@ class PlaywrightDriver:
                 url = action.url if "//" in action.url else "https://" + action.url
                 self.page.goto(url, wait_until="domcontentloaded", timeout=NAVIGATE_TIMEOUT_MS)
             elif isinstance(action, Click):
-                self._find(action.target, "click").click(timeout=ACTION_TIMEOUT_MS)
+                self._click(action)
             elif isinstance(action, Fill):
                 self._find(action.target, "fill").fill(action.value, timeout=ACTION_TIMEOUT_MS)
             elif isinstance(action, Press):
@@ -225,8 +234,34 @@ class PlaywrightDriver:
                 self.page.evaluate("() => { try { localStorage.clear(); sessionStorage.clear(); } catch (e) {} }")
                 self.page.reload(wait_until="domcontentloaded", timeout=NAVIGATE_TIMEOUT_MS)
             self._settle()
+        except ActionError:
+            raise
         except Exception as err:
+            if "has been closed" in str(err):
+                raise BrowserGone(first_line(err)) from err
             raise ActionError(first_line(err)) from err
+
+    def _click(self, action: Click) -> None:
+        """Click, allowing for a slow remote browser. Its readiness checks can outlast the timeout although the click
+        landed: when the page changed, the click worked. When it didn't, one more click skips those checks."""
+        element = self._find(action.target, "click")
+        before = self._fingerprint()
+        try:
+            element.click(timeout=ACTION_TIMEOUT_MS)
+        except Exception as err:
+            if "has been closed" in str(err) or "Timeout" not in str(err):
+                raise
+            if self._fingerprint() != before:
+                log.info("a click timed out but the page changed, so it worked: %s", first_line(err))
+                return
+            element.click(timeout=RETRY_CLICK_TIMEOUT_MS, force=True)
+
+    def _fingerprint(self) -> tuple:
+        """What the page shows right now, cheaply: its address and its visible text."""
+        try:
+            return (self.page.url, self.page.evaluate("() => document.body ? document.body.innerText : ''"))
+        except Exception:
+            return (self.page.url, None)
 
     def _settle(self) -> None:
         """Give the page a moment to react before the next look."""
