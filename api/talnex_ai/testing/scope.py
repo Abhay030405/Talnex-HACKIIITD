@@ -83,8 +83,16 @@ def uncovered(claim_text: str, quotes: Sequence[str]) -> set[str]:
     return content_words(claim_text) - covered
 
 
+# A sign-in test starts by making the account, signs out, then signs in again (every test starts in an empty
+# browser), so being signed out on the way is part of testing the claim, not an added requirement.
+_SIGN_IN_CLAIM = re.compile(r"\b(?:sign(?:s|ed|ing)?|log(?:s|ged|ging)?) ?in\b|\blogin\b", re.IGNORECASE)
+_SIGNED_OUT = re.compile(r"\b(?:signed|logged) out\b", re.IGNORECASE)
+
+
 def extra_requirement(claim_text: str, plan_text: str) -> Optional[str]:
     """What a plan checks that the claim never promised, or None."""
+    if _SIGN_IN_CLAIM.search(claim_text):
+        plan_text = _SIGNED_OUT.sub(" ", plan_text)
     for name, in_plan, in_claim in _EXTRA_REQUIREMENTS:
         if in_plan.search(plan_text) and not in_claim.search(claim_text):
             return name

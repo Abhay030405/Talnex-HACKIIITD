@@ -88,16 +88,27 @@ def create_batch(pool: ConnectionPool, side: Side, label: str, projects: Sequenc
 def list_batches(pool: ConnectionPool, side: Side, limit: int = 50) -> list[dict[str, Any]]:
     with pool.connection() as conn:
         rows = conn.execute(
-            """SELECT b.id::text, b.label, b.created_at, count(p.id)
+            """SELECT b.id::text, b.label, b.created_at, count(p.id),
+                      count(p.id) FILTER (WHERE p.status = 'done'),
+                      count(p.id) FILTER (WHERE p.status = 'testing'),
+                      count(p.id) FILTER (WHERE p.status = 'failed')
                  FROM batches b LEFT JOIN projects p ON p.batch_id = b.id
                 WHERE b.side = %s GROUP BY b.id ORDER BY b.created_at DESC LIMIT %s""", (side, limit)).fetchall()
-    return [{"id": r[0], "label": r[1], "created_at": r[2], "projects": r[3]} for r in rows]
+    return [{"id": r[0], "label": r[1], "created_at": r[2], "projects": r[3], "tested": r[4], "testing": r[5],
+             "stopped": r[6]} for r in rows]
 
 
 def batch_side(pool: ConnectionPool, batch_id: str) -> Optional[str]:
     with pool.connection() as conn:
         row = conn.execute("SELECT side FROM batches WHERE id = %s::uuid", (batch_id,)).fetchone()
     return row[0] if row else None
+
+
+def batch_info(pool: ConnectionPool, batch_id: str) -> Optional[dict[str, Any]]:
+    """A batch's side, label and when it was made, or None."""
+    with pool.connection() as conn:
+        row = conn.execute("SELECT side, label, created_at FROM batches WHERE id = %s::uuid", (batch_id,)).fetchone()
+    return {"side": row[0], "label": row[1], "created_at": row[2]} if row else None
 
 
 _PROJECT_COLUMNS = "id::text, batch_id::text, name, live_url, repo_url, description, status, summary"

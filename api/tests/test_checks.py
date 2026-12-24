@@ -266,3 +266,18 @@ def test_a_longer_plan_gets_more_time():
                           uploads_root=Path("."), save_proof=lambda n, b: f"s/{n}", clock=lambda: next(ticks))
     assert result.stop_reason == "ran out of time"   # 6 steps x 60 s = 360 s, more than 240, and the clock passed it
     assert "360s limit" in result.records[-1].observed
+
+
+def test_a_closed_browser_ends_the_try_as_our_problem_and_is_tried_again():
+    from talnex_ai.testing.runner.driver import BROWSER_GONE, BrowserGone
+
+    class GoneDriver(FakeDriver):
+        def perform(self, action, uploads_root) -> None:
+            raise BrowserGone("Page.goto: Target page, context or browser has been closed")
+
+    model = ScriptedModel(act(type="click", target={"kind": "text", "name": "Sign in"}))
+    sign_in = plan().model_copy(update={"steps": [PlanStep(action="sign in to the site", expected="the notes page")]})
+    result = execute_plan(model, GoneDriver(), sign_in, claim_text=CLAIM, site_url=SITE, cfg=ExecConfig(),
+                          uploads_root=Path("."), save_proof=lambda n, b: f"s/{n}")
+    assert result.outcome == "blocked" and result.stop_reason == BROWSER_GONE
+    assert incomplete(rec("blocked", stop=BROWSER_GONE))  # the ladder treats it as unfinished, never as the site's fault

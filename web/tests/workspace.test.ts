@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ChatMessage, Project } from "@/lib/types";
-import { MAX_PASTED, errorText, fileUrl, mergeMessages, messageShot, parsePasted, tally } from "@/lib/workspace";
+import { MAX_PASTED, batchState, errorText, fileUrl, mergeMessages, messageShot, parsePasted, tally } from "@/lib/workspace";
 
 describe("pasted projects", () => {
   it("reads a link, a name and link, or a name, link and description per line", () => {
@@ -68,5 +68,25 @@ describe("error words", () => {
     );
     expect(await errorText(new Response("busy", { status: 409 }))).toMatch(/one test runs at a time/);
     expect(await errorText(new Response("", { status: 502 }))).toMatch(/server had a problem/);
+  });
+});
+
+describe("batch state", () => {
+  const batch = (projects: number, tested: number, testing = 0) => ({
+    id: "b", label: "x", created_at: "", projects, tested, testing, stopped: 0,
+  });
+
+  it("says where an upload stands", () => {
+    expect(batchState(batch(3, 1, 1))).toEqual({ text: "Testing now", tone: "warning" });
+    expect(batchState(batch(2, 2))).toEqual({ text: "All tested", tone: "success" });
+    expect(batchState(batch(3, 1))).toEqual({ text: "1 of 3 tested", tone: "neutral" });
+    expect(batchState(batch(3, 0))).toEqual({ text: "Not tested yet", tone: "neutral" });
+  });
+});
+
+describe("batchState with a stopped test", () => {
+  it("says a test stopped instead of 'Not tested yet'", () => {
+    const s = batchState({ id: "b", label: "x", created_at: "", projects: 2, tested: 0, testing: 0, stopped: 1 });
+    expect(s).toEqual({ text: "1 test stopped", tone: "warning" });
   });
 });

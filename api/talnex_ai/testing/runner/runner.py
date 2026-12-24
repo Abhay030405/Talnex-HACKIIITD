@@ -13,7 +13,7 @@ import logging
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Callable, ContextManager, Optional
+from typing import Mapping, Callable, ContextManager, Optional
 
 from psycopg_pool import ConnectionPool
 
@@ -75,6 +75,7 @@ def run_plan(
     on_event: Optional[Callable[..., None]] = None,
     record_as: Optional[str] = None,
     since: Optional[datetime] = None,
+    secrets: Mapping[str, str] = {},
 ) -> RunRecord:
     """Run one plan. Raises LimitReached when a run limit is hit (nothing is created then).
 
@@ -147,7 +148,7 @@ def run_plan(
                             result = execute_plan(
                                 client, driver, plan, claim_text=claim.text, site_url=site_url, cfg=config,
                                 uploads_root=uploads_root, save_proof=save_proof, way_in=way_in, mailbox=mailbox,
-                                smsbox=smsbox, on_hidden_text=on_hidden_text, job_id=job_id,
+                                smsbox=smsbox, on_hidden_text=on_hidden_text, job_id=job_id, secrets=secrets,
                                 on_event=(lambda kind, **data: tell(kind, **data)) if on_event else None)
                     finally:
                         if live is not None:

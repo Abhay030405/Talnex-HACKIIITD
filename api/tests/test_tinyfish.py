@@ -16,7 +16,7 @@ SEARCH = "https://search.tf.test"
 def tf_settings(keys="main=key-1", **overrides):
     env = {
         "DATABASE_URL": "postgres://x", "S3_ENDPOINT": "http://s3:9000", "S3_REGION": "auto", "S3_BUCKET": "b",
-        "S3_ACCESS_KEY": "a", "S3_SECRET_KEY": "s", "OPENROUTER_BASE_URL": "https://or.test",
+        "S3_ACCESS_KEY": "a", "S3_SECRET_KEY": "s", "XAI_BASE_URL": "https://x.test/v1",
         "TINYFISH_AGENT_BASE_URL": "https://agent.tf.test", "TINYFISH_BROWSER_BASE_URL": BROWSER,
         "TINYFISH_FETCH_BASE_URL": FETCH, "TINYFISH_SEARCH_BASE_URL": SEARCH, "TINYFISH_API_KEYS": keys,
         "AGENTMAIL_BASE_URL": "https://mail.test",

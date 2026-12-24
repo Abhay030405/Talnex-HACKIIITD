@@ -9,14 +9,15 @@ export function Hero() {
       <div className="wrap hero-sheet__copy">
         <div className="hero-sheet__main">
           <h1 className="hero-sheet__title">“It works,” says the README.</h1>
-          {/* Goes to the page that asks which side you want; the link they paste is not sent anywhere (the input has no name). */}
-          <form className="hero-sheet__paste" action="/login">
+          {/* Opens a new hackathon check with the pasted link already in the list; nothing is saved until "Add the projects". */}
+          <form className="hero-sheet__paste" action="/new/hackathon">
             <label className="hero-sheet__paste-label" htmlFor="hero-project">
               Paste a project
             </label>
             <div className="hero-sheet__paste-row">
               <input
                 id="hero-project"
+                name="link"
                 className="input hero-sheet__paste-input"
                 type="url"
                 inputMode="url"

@@ -49,12 +49,16 @@ Both sides use the same screen and the same engine. Only the input differs.
 | Recruiter (`/recruiter`) | Recruiter | A resume PDF | The resume lines under each project |
 | Hackathon (`/hackathon`) | Organizer | Pasted lines: `name \| link \| what it should do` | The description, or the live page when there is none |
 
-The screen:
+The pages:
 
-- **Right:** the input form, then one **box per project** with its links, status and verdicts. Each box has a
-  **Test** button. A picker reopens earlier uploads or lists.
-- **Left:** the chosen project's **chat**. While a test runs, every step streams in live with its screenshot.
-  Afterwards, the reviewer can ask questions about the project; answers come from its test record only.
+- **Home of a side** (`/recruiter` "Candidates", `/hackathon` "Events"): a sidebar, number tiles (uploads, projects,
+  tested, testing now) and a table of every upload or pasted list, newest first.
+- **New check** (`/new/recruiter`, `/new/hackathon`) and **one opened upload** (`/recruiter/{id}`, `/hackathon/{id}`):
+  the two-pane screen, full width with a slim top bar and no sidebar.
+  - **Right:** the input form (new check), or one **box per project** with its links, status and verdicts. Each box
+    has a **Test** button.
+  - **Left:** the chosen project's **chat**. While a test runs, every step streams in live with its screenshot.
+    Afterwards, the reviewer can ask questions about the project; answers come from its test record only.
 - **Only one project is tested at a time, across the whole site.** While a test runs, every Test button is locked
   and the running test's live browser screen shows above the boxes.
 
@@ -66,7 +70,7 @@ The screen:
 | API | Python FastAPI (`api/`) | Uploads, project boxes, running tests, the chat, the live stream, screenshots |
 | Database | PostgreSQL | Everything TalNex knows. The API applies its own schema (`api/migrations/`) when it starts |
 | File storage | Cloudflare R2 (RustFS locally) | Screenshots and live-screen frames |
-| Models | OpenRouter or Azure AI Foundry (`LLM_PROVIDER`) | Fixed roles, exact models chosen in `.env` (section 12) |
+| Models | Grok on xAI, TrueFoundry as the fallback | Fixed roles, one model per service chosen in `.env` (section 12) |
 | Web agent | TinyFish (Browserless as a backup browser) | Page fetches and the remote browser the agent drives |
 | Packaging | Docker Compose | Database, storage, API, website |
 
@@ -131,7 +135,16 @@ flowchart TB
 6. **Summary.** For example "Tested 3 claims: 2 works, 1 doesn't work, 1 could not test."
 
 Run limits: 3 tries per claim and 30 browser runs per project for one test (`safety/site_rules/`). A problem on our
-side (the model, the network) makes the claim "could not test" and never "doesn't work".
+side (the model, the network) makes the claim "could not test" and never "doesn't work". A remote browser that
+closes mid-run is our side too: that try ends unfinished and the ladder tries again.
+
+**Sites that need an account.** Each test gets one throwaway account (`login/`): a made-up email on `example.com`
+(a reserved domain, so no real inbox gets mail) and a strong random password. It lives only in memory for that
+test and is never saved (AGENTS.md 5.6). The planner and the runner are told to create it when the site asks for an
+account, and that every claim starts in a new, empty browser, so a claim that needs an account creates it first
+(for a sign-in claim: create, sign out, sign in again). The model only ever types the placeholder word
+`TALNEX_TEST_PASSWORD`; the real password is swapped in as it is typed, so it never reaches the model, the chat or
+the database. Sign-in that needs a real inbox, a phone or a Google/GitHub account stays "could not test".
 
 ## 6. The never-blame ladder
 
@@ -211,8 +224,10 @@ Every value that can change comes from `.env` (see `.env.example`). The API read
 (`api/talnex_ai/settings.py`); the website in one place (`web/lib/env.ts`). A missing required setting stops the
 service with a message naming it.
 
-Model roles: `claim_reader`, `test_planner`, `agent`, `proof_checker`, `chat` (`MODEL_*` settings). With
-`LLM_PROVIDER=azure_foundry`, one Azure deployment answers every role.
+Model roles: `claim_reader`, `test_planner`, `agent`, `proof_checker`, `chat`. Every call names its role, and one
+model answers all of them: Grok on xAI (`XAI_*` settings). When a call to Grok still fails after its retries, the
+same call goes to the TrueFoundry model (`TRUEFOUNDRY_*` settings), if those are set. Both models must read text and
+images. The usage log records which service answered each call and what it cost.
 
 ## 13. Docker setup
 
@@ -227,14 +242,14 @@ the migrations when it starts) and `web` (Next.js on port 3000). An optional `br
 | `api/talnex_ai/app/` | The FastAPI app: routes, data layer, intake, the test of one project, the chat |
 | `api/talnex_ai/claims/`, `resume/` | Reading claims and resumes |
 | `api/talnex_ai/testing/` | `planner/`, `runner/`, `retries/` (never-blame), `proof_check/` |
-| `api/talnex_ai/llm/` | Model clients (`openrouter/`, `azure_foundry/`), `provider.py`, `prompts/` (one file per job) |
+| `api/talnex_ai/llm/` | `client.py` (one model service), `provider.py` (Grok, then the TrueFoundry fallback), `models/`, `prompts/` (one file per job) |
 | `api/talnex_ai/tinyfish/`, `browser/` | All TinyFish code; the Browserless backup |
 | `api/talnex_ai/safety/` | Hidden-instruction checks, site rules and run limits, leak checks |
 | `api/talnex_ai/formats/`, `db/`, `storage/` | Shared shapes; database pool, migrator and usage log; file storage |
 | `api/migrations/` | The database schema, numbered in order |
 | `api/tests/` | Python tests |
-| `web/app/` | Pages: `/`, `/login` (pick a side), `/recruiter`, `/hackathon`, about, contact, terms, privacy; `api/v1/` pass-through |
-| `web/components/workspace/` | The two-pane workspace: chat, project boxes, intake form, live screen |
+| `web/app/` | Pages: `/`, `/login` (pick a side), `/recruiter` and `/hackathon` (lists, and `[batchId]` for one upload), `/new/recruiter` and `/new/hackathon`, about, contact, terms, privacy; `api/v1/` pass-through |
+| `web/components/workspace/` | The list page and the two-pane workspace: chat, project boxes, intake form, live screen |
 | `web/lib/` | `env.ts` (settings), `proxy.ts` (the pass-through), `types.ts`, `workspace.ts` |
 | `testdata/` | Files the agent may upload, our planted test apps and the test resumes |
 

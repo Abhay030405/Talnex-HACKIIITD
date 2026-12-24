@@ -28,13 +28,15 @@ from talnex_ai.formats import Result, TestPlan
 from talnex_ai.safety.site_rules import LimitReached
 from talnex_ai.scoring.claim_points import Decision, Evidence, decide
 from talnex_ai.testing.proof_check import ProofCheck
+from talnex_ai.testing.runner.driver import BROWSER_GONE
 from talnex_ai.testing.runner.runner import RunRecord
 from talnex_ai.tinyfish.client import FetchResult
 
 log = logging.getLogger("talnex.ladder")
 
 # Why a try stopped short through no fault of the site.
-INCOMPLETE_REASONS = ("ran out of time", "ran out of actions", "the test could not show every part of the claim")
+INCOMPLETE_REASONS = ("ran out of time", "ran out of actions", "the test could not show every part of the claim",
+                      BROWSER_GONE)
 
 
 @dataclass

@@ -15,7 +15,7 @@ import time
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Callable, Literal, Optional, Protocol
+from typing import Any, Callable, Literal, Mapping, Optional, Protocol
 from urllib.parse import urlparse
 
 from talnex_ai.formats import StepRecord, TestPlan, parse_model
@@ -26,9 +26,9 @@ from talnex_ai.llm.structured import ChatClient, ask_json
 from talnex_ai.login.email.extract import EmailHint
 from talnex_ai.testing.runner.actions import (
     Decision, Navigate, ReadEmail, ReadSms, Scroll, describe, looks_like_captcha, seen_address,
-    unsafe_reason,
+    unsafe_reason, with_secrets,
 )
-from talnex_ai.testing.runner.driver import ActionError, PageDriver
+from talnex_ai.testing.runner.driver import BROWSER_GONE, ActionError, BrowserGone, PageDriver
 from talnex_ai.testing.runner.simple_steps import parse_simple_step
 
 log = logging.getLogger("talnex.runner")
@@ -113,7 +113,8 @@ def _read_code(kind: str, box: Optional[Any], since: datetime) -> tuple[Optional
     return f"the code is {found.code}", None
 
 
-def _do_directly(simple, step, driver, uploads_root, site_host, cfg, used, record, history, tell) -> Optional[str]:
+def _do_directly(simple, step, driver, uploads_root, site_host, cfg, used, record, history, tell,
+                 secrets: Mapping[str, str] = {}) -> Optional[str]:
     """Do a simple step's actions one after another. Returns None when all were done, or a short reason
     ("" when nothing was wrong but the model should decide) when the model has to continue instead."""
     if not simple.actions:
@@ -125,7 +126,7 @@ def _do_directly(simple, step, driver, uploads_root, site_host, cfg, used, recor
         used["actions"] += 1
         label = describe(action)
         try:
-            driver.perform(action, uploads_root)
+            driver.perform(with_secrets(action, secrets), uploads_root)
         except ActionError as err:
             label = f"{label} (did not work: {err})"
             record(label, step.expected, str(err))
@@ -154,6 +155,7 @@ def execute_plan(
     job_id: Optional[str] = None,
     on_event: Optional[Callable[..., None]] = None,
     judge: bool = True,
+    secrets: Mapping[str, str] = {},
 ) -> ExecResult:
     site_host = urlparse(site_url if "//" in site_url else "https://" + site_url).hostname or ""
     started = clock()
@@ -254,7 +256,7 @@ def execute_plan(
                 # A step that names one clear action needs no model: do it, with a picture after each action. If the
                 # page does not match, or the action is not allowed, the model takes over from where this stopped.
                 todo, simple = simple, None
-                failed = _do_directly(todo, step, driver, uploads_root, site_host, cfg, used, record, history, tell)
+                failed = _do_directly(todo, step, driver, uploads_root, site_host, cfg, used, record, history, tell, secrets)
                 if failed is None:
                     history.append(f"Step {index} done: {history[-1] if todo.actions else step.action}")
                     tell("step.result", step=index, steps=len(plan.steps), result="done", observed="", model_free=True)
@@ -329,8 +331,11 @@ def execute_plan(
                 if isinstance(action, Navigate) and not seen_address(action.url, site_url, "\n".join(seen_text + history)):
                     raise ActionError("that address was never shown on any page. Use the links and buttons you can "
                                       "see (or the start address); do not guess pages")
-                driver.perform(action, uploads_root)
+                driver.perform(with_secrets(action, secrets), uploads_root)
                 last_error = None
+            except BrowserGone as err:
+                record(f"{label} (did not work: {err})", step.expected, str(err))
+                return finish("blocked", "the test browser closed before the test could finish", BROWSER_GONE)
             except ActionError as err:
                 last_error = str(err)
             if last_error is None and isinstance(action, Scroll) and trim(driver.snapshot(), cfg.snapshot_chars) == snapshot:

@@ -30,7 +30,7 @@ def test_paste_links_then_read_the_batch_and_project(client):
     assert client.get("/v1/recruiter/batches").json() == []
 
     batch = client.get(f"/v1/batches/{batch_id}").json()
-    assert batch["side"] == "hackathon"
+    assert (batch["side"], batch["label"]) == ("hackathon", "TalNex test")
     assert [p["live_url"] for p in batch["projects"]] == ["https://a.example.com", "https://b.example.com"]
     project = client.get(f"/v1/projects/{batch['projects'][0]['id']}").json()
     assert project["name"] == "P0" and project["status"] == "new" and project["claims"] == []

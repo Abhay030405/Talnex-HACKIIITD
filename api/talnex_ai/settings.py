@@ -10,16 +10,8 @@ import os
 from dataclasses import dataclass, field
 from typing import Mapping, Optional
 
-# Every model call has a fixed role. Which model plays a role is chosen in .env, never in code.
-MODEL_ROLES = {
-    "claim_reader": "MODEL_CLAIM_READER",
-    "test_planner": "MODEL_TEST_PLANNER",
-    "agent": "MODEL_AGENT",
-    "proof_checker": "MODEL_PROOF_CHECKER",
-    "chat": "MODEL_CHAT",
-}
-
-PROVIDERS = ("openrouter", "azure_foundry")
+# Every model call names one of these fixed jobs. The model itself is chosen in .env, never in code.
+MODEL_ROLES = ("claim_reader", "test_planner", "agent", "proof_checker", "chat")
 
 
 class SettingsError(RuntimeError):
@@ -36,30 +28,26 @@ class S3Settings:
 
 
 @dataclass(frozen=True)
-class AzureFoundrySettings:
-    """One Azure deployment that answers every model role. Only used when LLM_PROVIDER=azure_foundry."""
+class ModelService:
+    """One model service with an OpenAI-style chat address, and the one model it uses for every job."""
 
-    endpoint: str = ""
-    api_key: str = ""
-    model: str = ""
-    # Azure doesn't report cost, so we work it out from these prices (dollars per million tokens).
-    price_in_per_m: Optional[float] = None
-    price_out_per_m: Optional[float] = None
+    name: str       # short name for the usage log: "xai" or "truefoundry"
+    label: str      # name shown in errors and logs
+    base_url: str
+    api_key: str
+    model: str
 
 
 @dataclass(frozen=True)
 class LLMSettings:
-    api_key: str
-    base_url: str
+    primary: ModelService              # Grok on xAI: answers every call
+    fallback: Optional[ModelService]   # TrueFoundry: used only when the primary fails; None when not set
     temperature: float
     max_retries: int
     timeout_seconds: float
-    # Sent on every call without its own cap. Without it OpenRouter reserves the model's full
-    # output size and can refuse the call when the balance is low.
-    max_tokens: int = 16384
-    models: Mapping[str, str] = field(default_factory=dict)
-    provider: str = "openrouter"
-    azure: AzureFoundrySettings = field(default_factory=AzureFoundrySettings)
+    max_tokens: int = 16384            # sent on every call without its own cap
+    # After the primary refuses for an account reason (no credits, bad key), skip it this long
+    primary_cooldown_seconds: int = 600
 
 
 @dataclass(frozen=True)
@@ -216,23 +204,25 @@ def load(source: Optional[Mapping[str, str]] = None) -> Settings:
         access_key=env.required("S3_ACCESS_KEY"),
         secret_key=env.required("S3_SECRET_KEY"),
     )
-    # Keys and model names are optional here: the API must start even before they are filled in. The model client checks them when a call is actually made.
+    # The primary key and model may be empty here so the settings still load; the model client
+    # stops with a clear message when it is built without them. The fallback is all or nothing.
+    fallback_values = {name: env.optional(name) for name in ("TRUEFOUNDRY_BASE_URL", "TRUEFOUNDRY_API_KEY", "TRUEFOUNDRY_MODEL")}
+    fallback = None
+    if any(fallback_values.values()):
+        missing = [name for name, value in fallback_values.items() if not value]
+        if missing:
+            env.problems.append(f"the TrueFoundry fallback is half set; also set {', '.join(missing)} (or clear all three)")
+        fallback = ModelService("truefoundry", "TrueFoundry", fallback_values["TRUEFOUNDRY_BASE_URL"].rstrip("/"),
+                                fallback_values["TRUEFOUNDRY_API_KEY"], fallback_values["TRUEFOUNDRY_MODEL"])
     llm = LLMSettings(
-        api_key=env.optional("OPENROUTER_API_KEY"),
-        base_url=env.url("OPENROUTER_BASE_URL"),
+        primary=ModelService("xai", "Grok (xAI)", env.url("XAI_BASE_URL"), env.optional("XAI_API_KEY"),
+                             env.optional("XAI_MODEL")),
+        fallback=fallback,
         temperature=env.decimal("LLM_TEMPERATURE", 0.1, 0.0, 2.0),
-        max_retries=env.whole("OPENROUTER_MAX_RETRIES", 3),
-        timeout_seconds=float(env.whole("OPENROUTER_TIMEOUT_SECONDS", 120)),
-        max_tokens=env.whole("OPENROUTER_MAX_TOKENS", 16384),
-        models={role: env.optional(var) for role, var in MODEL_ROLES.items()},
-        provider=env.one_of("LLM_PROVIDER", "openrouter", PROVIDERS),
-        azure=AzureFoundrySettings(
-            endpoint=env.url("AZURE_FOUNDRY_ENDPOINT", required=False),
-            api_key=env.optional("AZURE_FOUNDRY_API_KEY"),
-            model=env.optional("AZURE_FOUNDRY_MODEL"),
-            price_in_per_m=env.decimal_or_none("AZURE_FOUNDRY_PRICE_IN_PER_M", 0.0, 10_000.0),
-            price_out_per_m=env.decimal_or_none("AZURE_FOUNDRY_PRICE_OUT_PER_M", 0.0, 10_000.0),
-        ),
+        max_retries=env.whole("LLM_MAX_RETRIES", 3),
+        timeout_seconds=float(env.whole("LLM_TIMEOUT_SECONDS", 120)),
+        max_tokens=env.whole("LLM_MAX_TOKENS", 16384),
+        primary_cooldown_seconds=env.whole("LLM_PRIMARY_COOLDOWN_SECONDS", 600),
     )
     limits = LimitSettings(
         max_tries_per_claim=env.whole("MAX_TRIES_PER_CLAIM", 3),

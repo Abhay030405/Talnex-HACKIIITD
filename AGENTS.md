@@ -17,7 +17,7 @@ This file is for every AI coding agent (Claude Code, Codex, Cursor and others) w
 | Recruiter (`/recruiter`) | Recruiter | A resume PDF | The resume lines under each project |
 | Hackathon (`/hackathon`) | Organizer | Pasted lines: `name \| link \| what it should do` | The description, or the live page when there is none |
 
-The screen: on the right, the input and one box per project with a Test button; on the left, the chosen project's chat, where its test streams in live and questions about it are answered. **Only one project is tested at a time, across the whole site.**
+Each side has a home page listing past uploads (`/recruiter` Candidates, `/hackathon` Events). A new check (`/new/<side>`) or an opened upload (`/<side>/<id>`) uses the two-pane screen: on the right, the input and one box per project with a Test button; on the left, the chosen project's chat, where its test streams in live and questions about it are answered. **Only one project is tested at a time, across the whole site.**
 
 **What TalNex promises:**
 - Every verdict shows its proof: steps, screenshots, how sure we are.
@@ -42,7 +42,7 @@ Read the section for the area you are touching before planning. If code and the 
 | API | Python FastAPI (`api/`) | Uploads, project boxes, testing one project at a time, the chat, the live stream, screenshots; everything that uses a model or the agent |
 | Database | PostgreSQL | All facts and results. The API applies its schema (`api/migrations/`) when it starts |
 | File storage | Cloudflare R2 (RustFS locally) | Screenshots and live-screen frames |
-| Models | OpenRouter or Azure AI Foundry (one setting, `LLM_PROVIDER`) | Roles are fixed, exact models are picked in `.env` |
+| Models | Grok on xAI, with a TrueFoundry model as the fallback | Roles are fixed; one model per service, picked in `.env` |
 | Web agent | TinyFish (Browserless as a backup browser) | Fetch and the remote browser |
 | Packaging | Docker + Docker Compose | Every service in its own container |
 
@@ -60,15 +60,15 @@ Read the section for the area you are touching before planning. If code and the 
 |---|---|---|
 | `/` (root) | Only: `README.md`, `AGENTS.md`, `CLAUDE.md`, `REQUIRED.md` (what the founder must provide), `.env`, `.env.example`, `.gitignore`, `.dockerignore`, `docker-compose.yml` | Code, scripts, notes, any other file |
 | `docs/` | `talnex_architecture.md` and other design documents | Code |
-| `web/app/` | Next.js routes: `/`, `login/` (pick a side), `recruiter/`, `hackathon/`, about, contact, terms, privacy; `api/v1/` (the pass-through to the API) | API logic, secrets |
-| `web/components/` | `workspace/` (chat, project boxes, intake form, live screen), `landing/`, `ui/` | Colours or sizes typed by hand (section 6) |
-| `web/lib/` | `env.ts`: **the one place the website reads settings**. `proxy.ts`: the pass-through. `types.ts`, `workspace.ts` | Direct database or storage access; anything reaching the browser with a key |
+| `web/app/` | Next.js routes: `/`, `login/` (pick a side), `recruiter/` and `hackathon/` (lists, `[batchId]/` for one upload), `new/recruiter/`, `new/hackathon/`, about, contact, terms, privacy; `api/v1/` (the pass-through to the API) | API logic, secrets |
+| `web/components/` | `workspace/` (list page, chat, project boxes, intake form, live screen), `landing/`, `ui/` | Colours or sizes typed by hand (section 6) |
+| `web/lib/` | `env.ts`: **the one place the website reads settings**. `proxy.ts`: the pass-through. `server-api.ts`: reads for server-rendered pages. `types.ts`, `workspace.ts` | Direct database or storage access; anything reaching the browser with a key |
 | `api/migrations/` | Database schema changes, numbered in order. **The only place the schema changes** | Anything else |
 | `api/talnex_ai/settings.py` | **The one place Python reads settings** | Reading `os.environ` anywhere else |
 | `api/talnex_ai/app/` | The FastAPI app: `main.py` (routes), `store.py` (its tables), `intake.py`, `check.py` (testing one project), `chat.py`, `services.py` | Model or TinyFish calls made directly (go through `llm/` and `tinyfish/`) |
 | `api/talnex_ai/formats/` | The typed shared shapes (claim, plan, step, result) and the parsing that validates model answers | Business logic |
 | `api/talnex_ai/db/`, `storage/` | Database pool, migrator, usage log; file storage | Schema changes outside `api/migrations/` |
-| `api/talnex_ai/llm/` | `openrouter/`, `azure_foundry/`, `provider.py` (picks one by `LLM_PROVIDER`), `models/`, `prompts/` (one file per job) | Hard-coded model names |
+| `api/talnex_ai/llm/` | `client.py` (one model service), `provider.py` (Grok first, TrueFoundry when Grok fails), `models/` (the fixed roles), `prompts/` (one file per job) | Hard-coded model names |
 | `api/talnex_ai/tinyfish/` | **All code that talks to TinyFish** | Business logic |
 | `api/talnex_ai/browser/` | The Browserless backup browser | — |
 | `api/talnex_ai/claims/`, `resume/` | Claim extraction, resume reading | — |

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Annotated, Literal, Optional, Union
+from typing import Mapping, Annotated, Literal, Optional, Union
 
 from pydantic import BeforeValidator
 from urllib.parse import urlparse
@@ -236,3 +236,14 @@ def unsafe_reason(action: Action, *, site_host: str, uploads_root: Path) -> Opti
 def looks_like_captcha(snapshot: str) -> bool:
     """A human check we must not solve or get around: the step is blocked, never broken."""
     return bool(_CAPTCHA.search(snapshot))
+
+
+def with_secrets(action: Action, secrets: Mapping[str, str]) -> Action:
+    """The action to hand the browser: a placeholder word typed into a field becomes its secret value.
+    The model and every saved step only ever see the placeholder, never the secret."""
+    if not secrets or not isinstance(action, Fill):
+        return action
+    value = action.value
+    for placeholder, secret in secrets.items():
+        value = value.replace(placeholder, secret)
+    return action if value == action.value else action.model_copy(update={"value": value})

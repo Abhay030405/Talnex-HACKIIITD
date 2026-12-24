@@ -21,7 +21,7 @@ log = logging.getLogger("talnex.services")
 class Services:
     cfg: Any                                   # settings.Settings
     pool: ConnectionPool
-    model: Any                                 # chat client (OpenRouter or Azure, by LLM_PROVIDER)
+    model: Any                                 # chat client (Grok first, TrueFoundry as the fallback)
     tinyfish: Any                              # TinyFishClient: page fetches
     browser: Any                               # remote browser sessions: TinyFish, or Browserless when TinyFish is out
     files: Any                                 # storage.Store
