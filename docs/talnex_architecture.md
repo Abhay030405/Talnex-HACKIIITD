@@ -135,7 +135,16 @@ flowchart TB
 6. **Summary.** For example "Tested 3 claims: 2 works, 1 doesn't work, 1 could not test."
 
 Run limits: 3 tries per claim and 30 browser runs per project for one test (`safety/site_rules/`). A problem on our
-side (the model, the network) makes the claim "could not test" and never "doesn't work".
+side (the model, the network) makes the claim "could not test" and never "doesn't work". A remote browser that
+closes mid-run is our side too: that try ends unfinished and the ladder tries again.
+
+**Sites that need an account.** Each test gets one throwaway account (`login/`): a made-up email on `example.com`
+(a reserved domain, so no real inbox gets mail) and a strong random password. It lives only in memory for that
+test and is never saved (AGENTS.md 5.6). The planner and the runner are told to create it when the site asks for an
+account, and that every claim starts in a new, empty browser, so a claim that needs an account creates it first
+(for a sign-in claim: create, sign out, sign in again). The model only ever types the placeholder word
+`TALNEX_TEST_PASSWORD`; the real password is swapped in as it is typed, so it never reaches the model, the chat or
+the database. Sign-in that needs a real inbox, a phone or a Google/GitHub account stays "could not test".
 
 ## 6. The never-blame ladder
 
