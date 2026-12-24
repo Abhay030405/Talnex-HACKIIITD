@@ -2998,6 +2998,16 @@ html[data-intro="skip"] .intro {
   line-height: var(--leading-tight);
 }
 
+/* A calm message in place of the boxes, for example when an upload's link points nowhere. */
+.ws__note {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: var(--line) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+}
+
 .ws__intake {
   padding: var(--space-5);
 }

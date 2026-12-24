@@ -107,5 +107,6 @@ export function batchState(batch: BatchSummary): { text: string; tone: "success"
   if (batch.testing > 0) return { text: "Testing now", tone: "warning" };
   if (batch.projects > 0 && batch.tested === batch.projects) return { text: "All tested", tone: "success" };
   if (batch.tested > 0) return { text: `${batch.tested} of ${batch.projects} tested`, tone: "neutral" };
+  if (batch.stopped > 0) return { text: `${batch.stopped} test${batch.stopped === 1 ? "" : "s"} stopped`, tone: "warning" };
   return { text: "Not tested yet", tone: "neutral" };
 }

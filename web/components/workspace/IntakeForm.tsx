@@ -8,11 +8,15 @@ import { API, MAX_PASTED, errorText, parsePasted } from "@/lib/workspace";
 const MAX_RESUME_BYTES = 5 * 1024 * 1024;
 
 /** Recruiter: a resume PDF. Hackathon: one project per line. Either way, each project becomes a box. */
-export function IntakeForm({ side, onDone }: { side: Side; onDone: (batchId: string) => void }) {
+export function IntakeForm({ side, onDone, startLines = "" }: {
+  side: Side;
+  onDone: (batchId: string) => void;
+  startLines?: string;
+}) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [label, setLabel] = useState("");
-  const [lines, setLines] = useState("");
+  const [lines, setLines] = useState(startLines);
 
   async function send(request: RequestInit, path: string) {
     setBusy(true);

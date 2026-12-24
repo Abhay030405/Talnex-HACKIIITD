@@ -14,9 +14,15 @@ import { API, errorText } from "@/lib/workspace";
 
 const RUNNING_POLL_MS = 2000;
 
+class LoadError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
 async function getJson<T>(path: string): Promise<T> {
   const response = await fetch(`${API}${path}`, { cache: "no-store" });
-  if (!response.ok) throw new Error(await errorText(response));
+  if (!response.ok) throw new LoadError(await errorText(response), response.status);
   return (await response.json()) as T;
 }
 
@@ -25,12 +31,13 @@ async function getJson<T>(path: string): Promise<T> {
  * upload (recruiter) or list (hackathon): one box per project on the right, each with a Test button, and the chosen
  * project's chat on the left, where its test shows live. Only one project is tested at a time, across the whole site.
  */
-export function Workspace({ side, batchId }: { side: Side; batchId?: string }) {
+export function Workspace({ side, batchId, startLines }: { side: Side; batchId?: string; startLines?: string }) {
   const router = useRouter();
   const [batch, setBatch] = useState<Batch | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [running, setRunning] = useState<RunningTest | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [missing, setMissing] = useState(false);
   const lastRunning = useRef<string | null>(null);
 
   const openBatch = useCallback(async (id: string) => {
@@ -41,7 +48,8 @@ export function Workspace({ side, batchId }: { side: Side; batchId?: string }) {
         current && found.projects.some((p) => p.id === current) ? current : (found.projects[0]?.id ?? null),
       );
     } catch (e) {
-      setProblem((e as Error).message);
+      if (e instanceof LoadError && e.status === 404) setMissing(true);
+      else setProblem((e as Error).message);
     }
   }, []);
 
@@ -91,7 +99,7 @@ export function Workspace({ side, batchId }: { side: Side; batchId?: string }) {
   const project = batch?.projects.find((p) => p.id === selected) ?? null;
   const backLabel = side === "recruiter" ? "All candidates" : "All events";
   const title = batchId
-    ? (batch?.label ?? "Loading…")
+    ? (batch?.label ?? (missing ? "Not found" : "Loading…"))
     : side === "recruiter"
       ? "New recruiter check"
       : "New event";
@@ -119,6 +127,12 @@ export function Workspace({ side, batchId }: { side: Side; batchId?: string }) {
           )}
         </div>
 
+        {missing && (
+          <p className="ws__note" role="status">
+            {side === "recruiter" ? "This upload" : "This list"} doesn&apos;t exist. It may have been removed, or the
+            link is wrong. Go back to {backLabel.toLowerCase()} to pick another.
+          </p>
+        )}
         {problem && (
           <p className="form-error" role="alert">
             {problem}
@@ -128,7 +142,7 @@ export function Workspace({ side, batchId }: { side: Side; batchId?: string }) {
         {!batchId && (
           <div className="panel ws__intake">
             <h2 className="panel__title">{side === "recruiter" ? "Upload a resume" : "Paste project links"}</h2>
-            <IntakeForm side={side} onDone={(id) => router.push(`${homePath(side)}/${id}`)} />
+            <IntakeForm side={side} startLines={startLines} onDone={(id) => router.push(`${homePath(side)}/${id}`)} />
           </div>
         )}
 

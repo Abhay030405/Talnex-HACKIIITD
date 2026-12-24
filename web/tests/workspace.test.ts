@@ -83,3 +83,10 @@ describe("batch state", () => {
     expect(batchState(batch(3, 0))).toEqual({ text: "Not tested yet", tone: "neutral" });
   });
 });
+
+describe("batchState with a stopped test", () => {
+  it("says a test stopped instead of 'Not tested yet'", () => {
+    const s = batchState({ id: "b", label: "x", created_at: "", projects: 2, tested: 0, testing: 0, stopped: 1 });
+    expect(s).toEqual({ text: "1 test stopped", tone: "warning" });
+  });
+});
