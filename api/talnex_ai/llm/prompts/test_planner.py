@@ -31,6 +31,7 @@ Each plan has:
 
 Rules:
 - The first step is always to open the site and, where needed, sign in using the way in you are given.
+- Every test starts in a new, empty browser: no account made in an earlier test exists there. When the claim needs an account (signing in, or anything a visitor can only do once signed in), first create the test account from the way in, then use it. For a claim about signing in: create the account, sign out, then sign in again with the same details, and expect to be signed in.
 - Describe only what is visible on screen. Never write code, selectors or URLs of internal pages you have not been told.
 - {LABEL_RULE}
 - Never include steps that pay, buy, subscribe, delete accounts or data, change account settings, or send messages or emails to real people.

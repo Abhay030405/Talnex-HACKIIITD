@@ -17,6 +17,7 @@ from talnex_ai.app import store
 from talnex_ai.app.services import Services
 from talnex_ai.claims.reader import extract_claims
 from talnex_ai.formats import Claim, Result, TestPlan
+from talnex_ai.login import TestAccount, new_test_account
 from talnex_ai.safety.site_rules import RunLimits
 from talnex_ai.testing.planner.planner import plan_claim
 from talnex_ai.testing.proof_check import check_proof, devtools_notes, screens_for_check
@@ -107,10 +108,11 @@ def _test_project(sv: Services, chat: Chat, project: store.ProjectView, side: Op
         return counts
 
     limits = RunLimits(sv.cfg.limits.max_tries_per_claim, sv.cfg.limits.max_agent_runs_per_project)
+    account = new_test_account()  # one per test, so a later claim can sign in to the account an earlier one made
     for number, claim in enumerate(testable, start=1):
         chat.say("claim", f"Claim {number} of {len(testable)}: {claim.text}", claim_id=claim.id,
                  group=claim.claim_group, importance=claim.importance)
-        verdict = judge(sv, chat, project.id, project.live_url, claim, limits, since, test_id)
+        verdict = judge(sv, chat, project.id, project.live_url, claim, limits, since, test_id, account)
         counts[verdict] = counts.get(verdict, 0) + 1
     return counts
 
@@ -159,16 +161,19 @@ def choose_plan(plans: Sequence[TestPlan]) -> Optional[TestPlan]:
 
 
 def judge(sv: Services, chat: Chat, project_id: str, site_url: str, claim: Claim, limits: RunLimits,
-          since: datetime, test_id: str) -> str:
+          since: datetime, test_id: str, account: Optional[TestAccount] = None) -> str:
     """Test one claim through the never-blame ladder and save its result. Returns the verdict. Never raises."""
+    account = account or new_test_account()
+    way_in = account.way_in()
     try:
-        plan = choose_plan(plan_claim(sv.model, claim, site_url=site_url, job_id=test_id))
+        plan = choose_plan(plan_claim(sv.model, claim, site_url=site_url, way_in=way_in, job_id=test_id))
         if plan is None:
             return _finish(sv, chat, could_not_test(claim.id, "no test could be planned for this claim"), claim)
 
         def on_event(kind: str, **data: Any) -> None:
             if kind == "step.record":
-                chat.say("step", f"Step {data.get('number')}: {data.get('label')}", observed=data.get("observed"),
+                chat.say("step", account.hide(f"Step {data.get('number')}: {data.get('label')}"),
+                         observed=account.hide(data.get("observed")),
                          proof_key=data.get("proof_key"), url=data.get("url"))
             elif kind == "screen.frame" and data.get("proof_key"):
                 store.set_live_key(sv.pool, test_id, data["proof_key"])
@@ -179,10 +184,11 @@ def judge(sv: Services, chat: Chat, project_id: str, site_url: str, claim: Claim
             return run_plan(pool=sv.pool, store_files=sv.files, tinyfish=sv.browser, client=sv.model, claim=claim,
                             plan=p, site_url=site_url, subject_id=project_id, limits=limits,
                             runner_cfg=sv.cfg.runner, uploads_root=sv.uploads_root, job_id=test_id,
-                            connect=sv.connect, on_event=on_event, since=since)
+                            connect=sv.connect, on_event=on_event, since=since, way_in=way_in,
+                            secrets=account.secrets())
 
         def alternate(p: TestPlan, _previous) -> TestPlan:
-            fresh = plan_claim(sv.model, claim, site_url=site_url, avoid=p, only=p.test_type, job_id=test_id)
+            fresh = plan_claim(sv.model, claim, site_url=site_url, way_in=way_in, avoid=p, only=p.test_type, job_id=test_id)
             if not fresh:
                 raise ValueError("no second plan")
             return fresh[0]
@@ -191,12 +197,12 @@ def judge(sv: Services, chat: Chat, project_id: str, site_url: str, claim: Claim
             found = check_proof(sv.model, sv.files, claim_text=claim.text, expected_result=p.expected_result,
                                 proof_keys=screens_for_check(record.steps), notes=devtools_notes(record.steps),
                                 job_id=test_id, checks=p.checks)
-            chat.say("check", f"Independent check of the screenshots: {found.seen}", outcome=found.outcome)
+            chat.say("check", account.hide(f"Independent check of the screenshots: {found.seen}"), outcome=found.outcome)
             return found
 
         deps = LadderDeps(fetch=lambda url: sv.tinyfish.fetch([url])[0], run=run, alternate=alternate, check=check,
                           wait_seconds=sv.cfg.limits.sleeping_host_wait_seconds,
-                          on_trace=lambda line: chat.say("text", line))
+                          on_trace=lambda line: chat.say("text", account.hide(line)))
         return _finish(sv, chat, to_result(claim.id, judge_claim(plan, site_url, deps)), claim)
     except Exception as err:  # a problem on our side is never the project's fault
         log.exception("testing claim %s hit a problem", claim.id)
